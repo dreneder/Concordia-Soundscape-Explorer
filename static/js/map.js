@@ -1,7 +1,7 @@
 var map = L.map('map').setView([45.496414, -73.578192], 17);
 
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
+    maxZoom: 17,
     minZoom: 17,
     attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map);
@@ -28,13 +28,13 @@ var streetIcon = L.icon({
     popupAnchor:  [-3, -76] // point from which the popup should open relative to the iconAnchor
 });
 
-var HALLmarker = L.marker([45.496993, -73.578593], {icon: HALLicon}).addTo(map);
-var LIBRARYmarker = L.marker([45.496609, -73.577699], {icon: LIBRARYicon}).addTo(map);
+var HALLmarker = L.marker([45.497093, -73.579093], {icon: HALLicon}).addTo(map);
+var LIBRARYmarker = L.marker([45.496609, -73.578009], {icon: LIBRARYicon}).addTo(map);
 var EVmarker = L.marker([45.495479, -73.577998], {icon: EVicon}).addTo(map);
-var JMSBmarker = L.marker([45.49505, -73.578817], {icon: JMSBicon}).addTo(map);
+var JMSBmarker = L.marker([45.49515, -73.579117], {icon: JMSBicon}).addTo(map);
 
-var MackayXMaisonneuvemarker = L.marker([45.49612, -73.578617], {icon:streetIcon}).addTo(map);
-var GuyXSainteCatherine = L.marker([45.49452, -73.577417], {icon:streetIcon}).addTo(map);
+var MackayXMaisonneuvemarker = L.marker([45.49612, -73.578717], {icon:streetIcon}).addTo(map);
+var GuyXSainteCatherine = L.marker([45.49452, -73.577817], {icon:streetIcon}).addTo(map);
 
 HALLmarker.bindPopup("<b>Henry F. Hall Building</b>").openPopup();
 LIBRARYmarker.bindPopup("<b>Webster Library</b>");
