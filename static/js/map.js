@@ -1,40 +1,39 @@
 var map = L.map('map').setView([45.496414, -73.578192], 17);
 
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 17,
-    minZoom: 17,
+    maxZoom: 19,
     attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map);
 
 var buildingIcon = L.Icon.extend({
     options: {
-        iconSize:     [90, 90], // size of the icon
-        iconAnchor:   [22, 94], // point of the icon which will correspond to marker's location
-        popupAnchor:  [22, -85] // point from which the popup should open relative to the iconAnchor
+        iconSize:     [50, 50], // size of the icon
+        iconAnchor:   [25, 25],
+        popupAnchor:  [0, -25]
 
     }
 });
 
-var HALLicon = new buildingIcon({iconUrl: '../static/images/buildingIconHALL.png'}),
-    LIBRARYicon = new buildingIcon({iconUrl: '../static/images/buildingIconLibrary.png'}),
-    EVicon = new buildingIcon({iconUrl: '../static/images/buildingIconEV.png'}),
-    JMSBicon = new buildingIcon({iconUrl: '../static/images/buildingIconJMSB.png'});
+var HALLicon = new buildingIcon({iconUrl: '../static/images/buildingIcon.png'}),
+    LIBRARYicon = new buildingIcon({iconUrl: '../static/images/buildingIcon.png'}),
+    EVicon = new buildingIcon({iconUrl: '../static/images/buildingIcon.png'}),
+    JMSBicon = new buildingIcon({iconUrl: '../static/images/buildingIcon.png'});
 
 var streetIcon = L.icon({
     iconUrl: '../static/images/streetIcon.png',
 
-    iconSize:     [40, 40], // size of the icon
-    iconAnchor:   [22, 94], // point of the icon which will correspond to marker's location
-    popupAnchor:  [-3, -76] // point from which the popup should open relative to the iconAnchor
+    iconSize:     [40, 40],
+    iconAnchor:   [20, 20],
+    popupAnchor:  [0, -20]
 });
 
-var HALLmarker = L.marker([45.497093, -73.579093], {icon: HALLicon}).addTo(map);
-var LIBRARYmarker = L.marker([45.496609, -73.578009], {icon: LIBRARYicon}).addTo(map);
-var EVmarker = L.marker([45.495479, -73.577998], {icon: EVicon}).addTo(map);
-var JMSBmarker = L.marker([45.49515, -73.579117], {icon: JMSBicon}).addTo(map);
+var HALLmarker = L.marker([45.497293, -73.578993], {icon: HALLicon}).addTo(map);
+var LIBRARYmarker = L.marker([45.496809, -73.578009], {icon: LIBRARYicon}).addTo(map);
+var EVmarker = L.marker([45.495679, -73.577998], {icon: EVicon}).addTo(map);
+var JMSBmarker = L.marker([45.49525, -73.579117], {icon: JMSBicon}).addTo(map);
 
-var MackayXMaisonneuvemarker = L.marker([45.49612, -73.578717], {icon:streetIcon}).addTo(map);
-var GuyXSainteCatherine = L.marker([45.49452, -73.577817], {icon:streetIcon}).addTo(map);
+var MackayXMaisonneuvemarker = L.marker([45.49666, -73.578767], {icon:streetIcon}).addTo(map);
+var GuyXSainteCatherine = L.marker([45.49504, -73.577817], {icon:streetIcon}).addTo(map);
 
 HALLmarker.bindPopup("<b>Henry F. Hall Building</b>").openPopup();
 LIBRARYmarker.bindPopup("<b>Webster Library</b>");
