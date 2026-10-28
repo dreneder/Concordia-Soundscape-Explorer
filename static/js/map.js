@@ -42,6 +42,36 @@ JMSBmarker.bindPopup("<b>John Molson School of Business</b>");
 MackayXMaisonneuvemarker.bindPopup("<b>Mackay - Maisonneuve Intersection</b>");
 GuyXSainteCatherine.bindPopup("<b>Guy - Sainte Catherine Intersection</b>");
 
+//THE SECTION BELOW ENABLES POPUPS TO APPEAR 'ON HOVER', AS OPPOSED TO 'ON CLICK'. IT IS CURRENTLY NOT IN USE
+//TO ENABLE POPUPS 'ON HOVER', COMMENT OUT THE BINDPOPUP LINES ABOVE (//HALLmarker.bindPopup ... //GuyXSainteCatherine.bindPopup)
+//THEN UNCOMMENT THE FUNCTION BELOW AND THE BINDHOVERPOPUP LINES BELOW IT (function bindHoverPopup ... bindHoverPopup(GuyXSainteCatherine))
+
+// function bindHoverPopup(marker, content) {
+//     var popup = L.popup({
+//         closeButton: false,
+//         autoClose: false,
+//         closeOnClick: false
+//     }).setContent(content);
+
+//     marker.on('mouseover', function() {
+//         popup.setLatLng(marker.getLatLng()).openOn(map);
+//     });
+//     marker.on('mouseout', function() {
+//         map.closePopup(popup);
+//     });
+// }
+
+// bindHoverPopup(HALLmarker, "<b>Henry F. Hall Building</b>");
+// bindHoverPopup(LIBRARYmarker, "<b>Webster Library</b>");
+// bindHoverPopup(EVmarker, "<b>EV Building</b>");
+// bindHoverPopup(JMSBmarker, "<b>John Molson School of Business</b>");
+// bindHoverPopup(MackayXMaisonneuvemarker, "<b>Mackay - Maisonneuve Intersection</b>");
+// bindHoverPopup(GuyXSainteCatherine, "<b>Guy - Sainte Catherine Intersection</b>");
+
+
+//THE SECTION BELOW ENABLES POPUPS TO APPEAR 'ON CLICK', AND ALSO REDIRECTS THE USER TO THE EXPLORATION PAGE WHEN A MARKER IS CLICKED
+//COMMENT OUT THIS FUNCTION AND THE LINES BELOW IF YOU DO NOT WANT TO REDIRECT THE USER TO THE EXPLORATION PAGE WHEN A MARKER IS CLICKED
+
 function onMarkerClick(e) {
     window.open('exploration');
 }
