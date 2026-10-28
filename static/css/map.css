@@ -1,0 +1,10 @@
+#mapContainer { 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#map { 
+    height: 500px;
+    width: 700px;
+}
