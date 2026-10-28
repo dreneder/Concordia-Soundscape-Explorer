@@ -8,9 +8,9 @@ scene.background = new THREE.Color(0x111111);
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
-const sphereMaterial = new THREE.MeshBasicMaterial({side: THREE.BackSide});
+const sphereMaterial = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(300, 128, 128), sphereMaterial));
-const renderer = new THREE.WebGLRenderer({antialias: true});
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
 document.body.appendChild(renderer.domElement);
 
@@ -18,13 +18,15 @@ const panoUpload = document.getElementById('panoUpload');
 const audioUpload = document.getElementById('audioUpload');
 const status = document.getElementById('audioStatus');
 const volumeSlider = document.getElementById('volumeSlider');
-const stopButton = document.getElementById('stopAudio');
+// const stopButton = document.getElementById('stopAudio');
 const playPauseButton = document.getElementById('playPauseAudio');
 const restartButton = document.getElementById('restartAudio');
 const seekSlider = document.getElementById('audioSeek');
 const elapsedLabel = document.getElementById('audioElapsed');
 const durationLabel = document.getElementById('audioDuration');
 const textureLoader = new THREE.TextureLoader();
+let panoVideo = null;
+let panoVideoURL = null;
 const setStatus = message => { if (status) status.textContent = message; console.info(message); };
 const context = new (window.AudioContext || window.webkitAudioContext)();
 const masterGain = context.createGain();
@@ -56,7 +58,7 @@ function updateTransport() {
     playPauseButton.textContent = isPlaying ? 'Pause' : 'Play';
   }
   if (restartButton) restartButton.disabled = !loaded;
-  if (stopButton) stopButton.disabled = !loaded;
+  // if (stopButton) stopButton.disabled = !loaded;
   if (seekSlider) {
     seekSlider.disabled = !loaded;
     seekSlider.max = String(audioBuffer?.duration || 1);
@@ -103,16 +105,16 @@ volumeSlider?.addEventListener('input', e => setVolume(e.target.value));
 
 function stopSource() {
   if (!source) return;
-  try { source.stop(); } catch (_) {}
+  try { source.stop(); } catch (_) { }
   source.disconnect();
   source = null;
   isPlaying = false;
 }
 function disposeSpatializer() {
   if (!spatializer) return;
-  try { spatializer.output.disconnect(); } catch (_) {}
+  try { spatializer.output.disconnect(); } catch (_) { }
   // Disconnect renderer input if supported; old renderer can be garbage collected.
-  try { spatializer.input.disconnect(); } catch (_) {}
+  try { spatializer.input.disconnect(); } catch (_) { }
   spatializer = null;
 }
 function updateAudioRotation() {
@@ -145,17 +147,17 @@ async function loadAmbix(file) {
     const bytes = await file.arrayBuffer();
     const buffer = await context.decodeAudioData(bytes);
     if (token !== generation) return;
-    const orderByChannels = {4: 1, 9: 2, 16: 3};
+    const orderByChannels = { 4: 1, 9: 2, 16: 3 };
     const order = orderByChannels[buffer.numberOfChannels];
     if (!order) throw new Error(`Got ${buffer.numberOfChannels} channels. Expected AmbiX B-format with 4 (FOA), 9 (2nd order), or 16 (3rd order) channels.`);
     setStatus(`Initializing ${order === 1 ? 'first' : order === 2 ? 'second' : 'third'}-order binaural renderer…`);
     const candidate = order === 1
       ? Omnitone.createFOARenderer(context)
-      : Omnitone.createHOARenderer(context, {ambisonicOrder: order});
+      : Omnitone.createHOARenderer(context, { ambisonicOrder: order });
     try {
       await candidate.initialize();
       if (token !== generation) {
-        try { candidate.output.disconnect(); } catch (_) {}
+        try { candidate.output.disconnect(); } catch (_) { }
         return;
       }
       spatializer = candidate;
@@ -167,7 +169,7 @@ async function loadAmbix(file) {
       startAt(0);
       setStatus(`Playing: ${file.name} — order ${order}, ${buffer.numberOfChannels} channels (assuming AmbiX ACN/SN3D). Use headphones.`);
     } catch (error) {
-      try { candidate.output.disconnect(); } catch (_) {}
+      try { candidate.output.disconnect(); } catch (_) { }
       throw error;
     }
   } catch (error) {
@@ -199,13 +201,13 @@ restartButton?.addEventListener('click', async () => {
     setStatus(`Playing from beginning: ${audioFileName}`);
   } catch (error) { setStatus(`Audio error: ${error.message}`); }
 });
-stopButton?.addEventListener('click', () => {
-  if (!audioBuffer) return;
-  stopSource();
-  playbackOffset = 0;
-  setStatus(`Stopped: ${audioFileName}. Press Play to start again.`);
-  updateTransport();
-});
+// stopButton?.addEventListener('click', () => {
+//   if (!audioBuffer) return;
+//   stopSource();
+//   playbackOffset = 0;
+//   setStatus(`Stopped: ${audioFileName}. Press Play to start again.`);
+//   updateTransport();
+// });
 seekSlider?.addEventListener('pointerdown', () => { seeking = true; });
 seekSlider?.addEventListener('input', e => {
   seeking = true;
@@ -248,15 +250,106 @@ document.addEventListener('keydown', e => {
 panoUpload?.addEventListener('change', e => {
   const file = e.target.files?.[0];
   if (!file) return;
+
+  const isImage = file.type.startsWith('image/');
+  const isVideo = file.type.startsWith('video/');
+
+  if (!isImage && !isVideo) {
+    console.error('Unsupported file type.');
+    return;
+  }
+
+  // Cleans up any previously loaded video
+  if (panoVideo) {
+    panoVideo.pause();
+    panoVideo.removeAttribute('src');
+    panoVideo.load();
+    panoVideo = null;
+  }
+
+  if (panoVideoURL) {
+    URL.revokeObjectURL(panoVideoURL);
+    panoVideoURL = null;
+  }
+
+  const oldTexture = sphereMaterial.map;
+  sphereMaterial.map = null;
+  sphereMaterial.needsUpdate = true;
+  oldTexture?.dispose();
+
   const url = URL.createObjectURL(file);
-  textureLoader.load(url, texture => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const old = sphereMaterial.map;
-    sphereMaterial.map = texture;
-    sphereMaterial.needsUpdate = true;
-    old?.dispose();
-    URL.revokeObjectURL(url);
-  }, undefined, error => { console.error(error); URL.revokeObjectURL(url); });
+
+  if (isImage) {
+    // Load panoramic image
+    textureLoader.load(
+      url,
+      texture => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+
+        sphereMaterial.map = texture;
+        sphereMaterial.needsUpdate = true;
+
+        URL.revokeObjectURL(url);
+      },
+      undefined,
+      error => {
+        console.error('Image loading error:', error);
+        URL.revokeObjectURL(url);
+      }
+    );
+  }
+
+  else if (isVideo) {
+    const video = document.createElement('video');
+
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.autoplay = true;
+    video.preload = 'auto';
+    video.crossOrigin = 'anonymous';
+
+    panoVideo = video;
+    panoVideoURL = url;
+
+    video.addEventListener('loadeddata', async () => {
+      if (panoVideo !== video) return;
+
+      console.log('Video loaded successfully!');
+      console.log('Resolution:', video.videoWidth, video.videoHeight);
+
+      try {
+        await video.play();
+
+        if (panoVideo !== video) return;
+
+        const texture = new THREE.VideoTexture(video);
+
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.minFilter = THREE.LinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.generateMipmaps = false;
+
+        sphereMaterial.map = texture;
+        sphereMaterial.needsUpdate = true;
+
+        console.log('Video texture applied to sphere.');
+      } catch (error) {
+        console.error('Video playback failed:', error);
+      }
+    });
+
+    video.addEventListener('error', () => {
+      console.error(
+        'Video loading error:',
+        video.error?.code,
+        video.error?.message
+      );
+    });
+
+    video.src = url;
+    video.load();
+  }
 });
 function animate() {
   requestAnimationFrame(animate);
