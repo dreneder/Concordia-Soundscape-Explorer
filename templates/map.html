@@ -16,7 +16,7 @@
 {% block content %}
 <!-- <h1>Map: Concordia Downtown Campus</h1> -->
 <div id="mapContainer">
-    <div id="map"></div>
+    <div id="map" data-exploration-url="{{ url_for('exploration') }}"></div>
 </div>
 <script src="../static/js/map.js"></script>
 {% endblock %}

@@ -12,6 +12,12 @@ db_name = os.getenv("DATABASE_NAME")
 
 app = Flask(__name__)
 
+# Stable photo IDs mapped to paths relative to the static folder.
+PHOTOS_360 = {
+    "b88a5f79": "360_photos/b88a5f79.jpg",
+    "c298890b": "360_photos/c298890b.jpg",
+}
+
 mongo_uri = (
     f"mongodb+srv://{db_user}:{db_pass}@cluster0.6ifd1w5.mongodb.net/"
     f"{db_name}?retryWrites=true&w=majority"
@@ -22,7 +28,17 @@ mongo = PyMongo(app)
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("map.html")
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
+
+@app.route("/contribute")
+def contribute():
+    return render_template("contribute.html")
 
 
 @app.route("/map")

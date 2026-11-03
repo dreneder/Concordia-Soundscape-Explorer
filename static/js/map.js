@@ -35,50 +35,26 @@ var JMSBmarker = L.marker([45.49525, -73.579117], {icon: JMSBicon}).addTo(map);
 var MackayXMaisonneuvemarker = L.marker([45.49666, -73.578767], {icon:streetIcon}).addTo(map);
 var GuyXSainteCatherine = L.marker([45.49504, -73.577817], {icon:streetIcon}).addTo(map);
 
-HALLmarker.bindPopup("<b>Henry F. Hall Building</b>").openPopup();
-LIBRARYmarker.bindPopup("<b>Webster Library</b>");
-EVmarker.bindPopup("<b>EV Building</b>");
-JMSBmarker.bindPopup("<b>John Molson School of Business</b>");
-MackayXMaisonneuvemarker.bindPopup("<b>Mackay - Maisonneuve Intersection</b>");
-GuyXSainteCatherine.bindPopup("<b>Guy - Sainte Catherine Intersection</b>");
+// Keep popup content together so more location information can be added here.
+function bindLocationPopup(marker, title) {
+    var content = document.createElement('div');
+    var heading = document.createElement('strong');
+    heading.textContent = title;
 
-//THE SECTION BELOW ENABLES POPUPS TO APPEAR 'ON HOVER', AS OPPOSED TO 'ON CLICK'. IT IS CURRENTLY NOT IN USE
-//TO ENABLE POPUPS 'ON HOVER', COMMENT OUT THE BINDPOPUP LINES ABOVE (//HALLmarker.bindPopup ... //GuyXSainteCatherine.bindPopup)
-//THEN UNCOMMENT THE FUNCTION BELOW AND THE BINDHOVERPOPUP LINES BELOW IT (function bindHoverPopup ... bindHoverPopup(GuyXSainteCatherine))
+    var exploreLink = document.createElement('a');
+    exploreLink.href = document.getElementById('map').dataset.explorationUrl;
+    exploreLink.textContent = 'Explore';
 
-// function bindHoverPopup(marker, content) {
-//     var popup = L.popup({
-//         closeButton: false,
-//         autoClose: false,
-//         closeOnClick: false
-//     }).setContent(content);
-
-//     marker.on('mouseover', function() {
-//         popup.setLatLng(marker.getLatLng()).openOn(map);
-//     });
-//     marker.on('mouseout', function() {
-//         map.closePopup(popup);
-//     });
-// }
-
-// bindHoverPopup(HALLmarker, "<b>Henry F. Hall Building</b>");
-// bindHoverPopup(LIBRARYmarker, "<b>Webster Library</b>");
-// bindHoverPopup(EVmarker, "<b>EV Building</b>");
-// bindHoverPopup(JMSBmarker, "<b>John Molson School of Business</b>");
-// bindHoverPopup(MackayXMaisonneuvemarker, "<b>Mackay - Maisonneuve Intersection</b>");
-// bindHoverPopup(GuyXSainteCatherine, "<b>Guy - Sainte Catherine Intersection</b>");
-
-
-//THE SECTION BELOW REDIRECTS THE USER TO THE EXPLORATION PAGE WHEN A MARKER IS CLICKED
-//COMMENT OUT THIS FUNCTION AND THE LINES BELOW IF YOU DO NOT WANT TO REDIRECT THE USER TO THE EXPLORATION PAGE WHEN A MARKER IS CLICKED
-
-function onMarkerClick(e) {
-    window.open('exploration');
+    content.appendChild(heading);
+    content.appendChild(document.createElement('br'));
+    content.appendChild(document.createElement('br'));
+    content.appendChild(exploreLink);
+    marker.bindPopup(content);
 }
 
-HALLmarker.on('click', onMarkerClick);
-LIBRARYmarker.on('click', onMarkerClick);
-EVmarker.on('click', onMarkerClick);
-JMSBmarker.on('click', onMarkerClick);
-MackayXMaisonneuvemarker.on('click', onMarkerClick);
-GuyXSainteCatherine.on('click', onMarkerClick);
+bindLocationPopup(HALLmarker, 'Henry F. Hall Building');
+bindLocationPopup(LIBRARYmarker, 'Webster Library');
+bindLocationPopup(EVmarker, 'EV Building');
+bindLocationPopup(JMSBmarker, 'John Molson School of Business');
+bindLocationPopup(MackayXMaisonneuvemarker, 'Mackay - Maisonneuve Intersection');
+bindLocationPopup(GuyXSainteCatherine, 'Guy - Sainte Catherine Intersection');
