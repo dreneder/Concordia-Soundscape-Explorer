@@ -5,56 +5,62 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map);
 
-var buildingIcon = L.Icon.extend({
+var BuildingIcon = L.Icon.extend({
     options: {
-        iconSize:     [50, 50], // size of the icon
-        iconAnchor:   [25, 25],
-        popupAnchor:  [0, -25]
-
+        iconSize: [50, 50],
+        iconAnchor: [25, 25],
+        popupAnchor: [0, -25]
     }
 });
 
-var HALLicon = new buildingIcon({iconUrl: '../static/images/buildingIcon.png'}),
-    LIBRARYicon = new buildingIcon({iconUrl: '../static/images/buildingIcon.png'}),
-    EVicon = new buildingIcon({iconUrl: '../static/images/buildingIcon.png'}),
-    JMSBicon = new buildingIcon({iconUrl: '../static/images/buildingIcon.png'});
+var buildingIcon = new BuildingIcon({
+    iconUrl: '../static/images/buildingIcon.png'
+});
 
 var streetIcon = L.icon({
     iconUrl: '../static/images/streetIcon.png',
-
-    iconSize:     [40, 40],
-    iconAnchor:   [20, 20],
-    popupAnchor:  [0, -20]
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+    popupAnchor: [0, -20]
 });
 
-var HALLmarker = L.marker([45.497293, -73.578993], {icon: HALLicon}).addTo(map);
-var LIBRARYmarker = L.marker([45.496809, -73.578009], {icon: LIBRARYicon}).addTo(map);
-var EVmarker = L.marker([45.495679, -73.577998], {icon: EVicon}).addTo(map);
-var JMSBmarker = L.marker([45.49525, -73.579117], {icon: JMSBicon}).addTo(map);
+function getMarkerIcon(location) {
+    return location.markerType === 'street' ? streetIcon : buildingIcon;
+}
 
-var MackayXMaisonneuvemarker = L.marker([45.49666, -73.578767], {icon:streetIcon}).addTo(map);
-var GuyXSainteCatherine = L.marker([45.49504, -73.577817], {icon:streetIcon}).addTo(map);
-
-// Keep popup content together so more location information can be added here.
-function bindLocationPopup(marker, title) {
+function buildPopupContent(location, explorationUrl) {
     var content = document.createElement('div');
     var heading = document.createElement('strong');
-    heading.textContent = title;
+    heading.textContent = location.name;
+
+    var description = document.createElement('p');
+    description.textContent = location.description;
 
     var exploreLink = document.createElement('a');
-    exploreLink.href = document.getElementById('map').dataset.explorationUrl;
+    exploreLink.href = window.locationStore.buildExplorationUrl(explorationUrl, location);
     exploreLink.textContent = 'Explore';
 
     content.appendChild(heading);
     content.appendChild(document.createElement('br'));
-    content.appendChild(document.createElement('br'));
+    content.appendChild(description);
     content.appendChild(exploreLink);
-    marker.bindPopup(content);
+
+    return content;
 }
 
-bindLocationPopup(HALLmarker, 'Henry F. Hall Building');
-bindLocationPopup(LIBRARYmarker, 'Webster Library');
-bindLocationPopup(EVmarker, 'EV Building');
-bindLocationPopup(JMSBmarker, 'John Molson School of Business');
-bindLocationPopup(MackayXMaisonneuvemarker, 'Mackay - Maisonneuve Intersection');
-bindLocationPopup(GuyXSainteCatherine, 'Guy - Sainte Catherine Intersection');
+function renderMapLocations(locations) {
+    var mapElement = document.getElementById('map');
+    var explorationUrl = mapElement.dataset.explorationUrl;
+
+    locations.forEach(function (location) {
+        var marker = L.marker(location.coordinates, {
+            icon: getMarkerIcon(location)
+        }).addTo(map);
+
+        marker.bindPopup(buildPopupContent(location, explorationUrl));
+    });
+}
+
+window.locationStore.loadLocations().then(renderMapLocations).catch(function () {
+    return null;
+});

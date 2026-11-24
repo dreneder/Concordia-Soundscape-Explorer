@@ -141,3 +141,15 @@ img {
   width: 30%;
   margin: 2%;
 }
+
+.centered-text {
+  text-align: center;
+  padding: 50px;
+  font-size: 20px;
+}
+
+.centered-text-location-selection {
+  text-align: center;
+  padding: 10px;
+  font-size: 25px;
+}
