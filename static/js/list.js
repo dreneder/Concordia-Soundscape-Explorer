@@ -140,7 +140,7 @@ function renderLocationList(loadedLocations) {
         listElement.appendChild(buildListItem(location, index));
     });
 
-    updateSelection(selectedIndex, false);
+    updateSelection(selectedIndex, true);
 }
 
 listElement.addEventListener('keydown', handleListKeydown);
