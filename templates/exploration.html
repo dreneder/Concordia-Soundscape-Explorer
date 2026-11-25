@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/exploration.css') }}">
 </head>
 
-<body data-panorama-url="{{ url_for('static', filename='360_photos/c298890b.jpg') }}"
-    data-audio-url="{{ url_for('static', filename='ambisonics_audio/c298890b.wav') }}">
+<body{% if panorama_url %} data-panorama-url="{{ panorama_url }}"{% endif %}
+    {% if audio_url %}data-audio-url="{{ audio_url }}" data-audio-filename="{{ audio_filename }}"{% endif %}>
     <a href="{{ url_for('map_page') }}" class="back-button">← Back to map</a>
     <div id="controls">
         <strong>AmbiX B-format Panorama</strong><label>360° panorama image <input id="panoUpload" type="file"
@@ -24,7 +24,9 @@
             <div id="timelineTimes"><output id="audioElapsed">0:00</output><output id="audioDuration">0:00</output>
             </div>
         </section>
-        <p id="audioStatus" role="status" aria-live="polite">Upload B-format AmbiX (ACN/SN3D). Headphones recommended.
+        <p id="audioStatus" role="status" aria-live="polite">
+            {% if location_id and not audio_url %}Audio for this recording is pending. You can upload an AmbiX WAV.
+            {% else %}Upload B-format AmbiX (ACN/SN3D). Headphones recommended.{% endif %}
         </p><small>Press F to capture/release mouse; move mouse to look around. ↑/↓ changes volume. Audio/panorama
             alignment must be calibrated.</small>
     </div>

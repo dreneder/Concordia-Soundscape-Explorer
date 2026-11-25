@@ -382,18 +382,33 @@ window.addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
-// Load the default panorama and AmbiX audio without requiring uploads.
-textureLoader.load(document.body.dataset.panoramaUrl, texture => {
-  texture.colorSpace = THREE.SRGBColorSpace;
-  sphereMaterial.map = texture;
-  sphereMaterial.needsUpdate = true;
-}, undefined, error => console.error('Panorama loading error:', error));
+const { panoramaUrl, audioUrl, audioFilename } = document.body.dataset;
+if (panoramaUrl) {
+  textureLoader.load(panoramaUrl, texture => {
+    if (panoUpload?.files.length) {
+      texture.dispose();
+      return;
+    }
+    texture.colorSpace = THREE.SRGBColorSpace;
+    sphereMaterial.map = texture;
+    sphereMaterial.needsUpdate = true;
+  }, undefined, error => console.error('Panorama loading error:', error));
+}
 
-setStatus('Loading audio…');
-fetch(document.body.dataset.audioUrl)
-  .then(response => {
-    if (!response.ok) throw new Error(`Could not load audio (${response.status}).`);
-    return response.blob();
-  })
-  .then(blob => loadAmbix(new File([blob], 'c298890b.wav'), false))
-  .catch(error => setStatus(`Audio error: ${error.message}`));
+if (audioUrl) {
+  const requestGeneration = generation;
+  setStatus('Loading audio…');
+  fetch(audioUrl)
+    .then(response => {
+      if (!response.ok) throw new Error(`Could not load audio (${response.status}).`);
+      return response.blob();
+    })
+    .then(blob => {
+      if (requestGeneration === generation) {
+        return loadAmbix(new File([blob], audioFilename), false);
+      }
+    })
+    .catch(error => {
+      if (requestGeneration === generation) setStatus(`Audio error: ${error.message}`);
+    });
+}
