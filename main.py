@@ -23,7 +23,7 @@ mongo_uri = (
     f"{db_name}?retryWrites=true&w=majority"
 )
 app.config["MONGO_URI"] = mongo_uri
-mongo = PyMongo(app)
+mongo = PyMongo(app) if all((db_user, db_pass, db_name)) else None
 
 
 @app.route("/")

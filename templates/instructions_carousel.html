@@ -1,0 +1,80 @@
+<div class="instructions-container" id="welcome-instructions" role="dialog" aria-modal="true" aria-label="Welcome instructions">
+        <div class="instructions-content" id="instructions-carousel" data-slide-index="0">
+            <div class="instructions-header">
+                <p>
+                    Welcome to an interactive and immersive soundscape experience.
+                </p>
+            </div>
+
+            <div class="tutorial-slide" data-slide="0">
+                <div class="tutorial-media">
+                    <img src="{{ url_for('static', filename='images/instructions/step-1.png') }}" alt="Tutorial step 1: accessibility support" class="tutorial-image">
+                    <button class="carousel-next" aria-label="Next tutorial step">→</button>
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        If you are visually impaired, there will be audio cues to guide you through the experience. Just as this
+                        main page has text to audio reader support. this can be enabled or disabled as needed.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tutorial-slide" data-slide="1" hidden>
+                <div class="tutorial-media">
+                    <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
+                    <img src="{{ url_for('static', filename='images/instructions/step-2.png') }}" alt="Tutorial step 2: choose a soundscape" class="tutorial-image">
+                    <button class="carousel-next" aria-label="Next tutorial step">→</button>
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        First select one of the available soundscapes to begin your immersive experience. There will be
+                        instructions on how to interact with the soundscape once it is selected.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tutorial-slide" data-slide="2" hidden>
+                <div class="tutorial-media">
+                    <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
+                    <img src="{{ url_for('static', filename='images/instructions/step-3.png') }}" alt="Tutorial step 3: campus location ambience" class="tutorial-image">
+                    <button class="carousel-next" aria-label="Next tutorial step">→</button>
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        Here you will be able to upload and experience various 3d ambisonic sounds that correlate to a spot near
+                        the concordia campus.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tutorial-slide" data-slide="3" hidden>
+                <div class="tutorial-media">
+                    <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
+                    <img src="{{ url_for('static', filename='images/instructions/step-4.jpg') }}" alt="Tutorial step 4: build your own immersive scene" class="tutorial-image">
+                    <button class="carousel-next" aria-label="Next tutorial step">→</button>
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        Finally once in the soundscape explorer scene you can upload any 1st to 3rd order ambisonic sound files
+                        and a 360 image to go with the audio to create a fully immersive experience.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tutorial-slide" data-slide="4" hidden>
+                <div class="tutorial-media">
+                    <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
+                    <img src="{{ url_for('static', filename='images/instructions/step-5.jpg') }}" alt="Tutorial step 5: use side instructions panel" class="tutorial-image">
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        If ever you forget any of the instructions please refer to the side QA panel for reminders.
+                    </p>
+                </div>
+            </div>
+
+            <button class="instructions-button" id="got-it-button" aria-label="Close section" disabled aria-disabled="true">
+                Got it!
+            </button>
+        </div>
+    </div>
