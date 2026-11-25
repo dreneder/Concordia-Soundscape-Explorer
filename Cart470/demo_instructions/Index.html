@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="Styles.css">
+</head>
+<body>
+
+    <div class="instructions-container" id="main-content">
+        <div class="instructions-content" id="instructions-carousel" data-slide-index="0">
+            <div class="instructions-header">
+                <p>
+                    Welcome to an interactive and immersive soundscape experience.
+                </p>
+            </div>
+
+            <div class="tutorial-slide" data-slide="0">
+                <div class="tutorial-media">
+                    <img src="images/A.png" alt="Tutorial step 1: accessibility support" class="tutorial-image">
+                    <button class="carousel-next" aria-label="Next tutorial step">→</button>
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        If you are visualy impaired, there will be audio cues to guide you through the experience. Just as this
+                        main page has text to audio reader support. this can be enabled or dissabled as needed.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tutorial-slide" data-slide="1" hidden>
+                <div class="tutorial-media">
+                    <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
+                    <img src="images/2.png" alt="Tutorial step 2: choose a soundscape" class="tutorial-image">
+                    <button class="carousel-next" aria-label="Next tutorial step">→</button>
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        First select one of the available soundscapes to begin your immersive experience. There will be
+                        instructions on how to interact with the soundscape once it is selected.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tutorial-slide" data-slide="2" hidden>
+                <div class="tutorial-media">
+                    <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
+                    <img src="images/3.png" alt="Tutorial step 3: campus location ambience" class="tutorial-image">
+                    <button class="carousel-next" aria-label="Next tutorial step">→</button>
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        Here you will be able to upload and experience various 3d ambisonic sounds that coorelate to a spot near
+                        the concordia campus.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tutorial-slide" data-slide="3" hidden>
+                <div class="tutorial-media">
+                    <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
+                    <img src="images/B.jpg" alt="Tutorial step 4: build your own immersive scene" class="tutorial-image">
+                    <button class="carousel-next" aria-label="Next tutorial step">→</button>
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        Finally once in the soundscape explorer scene you can upload any 1st to 3rd order ambisonic sound files
+                        and a 360 image to go with the audio to create a fully immersive experience.
+                    </p>
+                </div>
+            </div>
+
+            <div class="tutorial-slide" data-slide="4" hidden>
+                <div class="tutorial-media">
+                    <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
+                    <img src="images/C.jpg" alt="Tutorial step 5: use side instructions panel" class="tutorial-image">
+                </div>
+                <div class="instructions-body tutorial-textbox">
+                    <p>
+                        If ever you forget any of the instructions please refer to the side QA pannel for reminders.
+                    </p>
+                </div>
+            </div>
+
+            <button class="instructions-button" id="got-it-button" aria-label="Close section" disabled aria-disabled="true">
+                Got it!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const carousel = document.getElementById('instructions-carousel');
+            if (!carousel) return;
+
+            const slides = Array.from(carousel.querySelectorAll('.tutorial-slide'));
+            const prevButtons = Array.from(carousel.querySelectorAll('.carousel-prev'));
+            const nextButtons = Array.from(carousel.querySelectorAll('.carousel-next'));
+            const gotItBtn = document.getElementById('got-it-button');
+            let currentIndex = 0;
+
+            function updateSlide() {
+                slides.forEach((slide, index) => {
+                    slide.hidden = index !== currentIndex;
+                });
+
+                const onLastSlide = currentIndex === slides.length - 1;
+
+                if (gotItBtn) {
+                    gotItBtn.disabled = !onLastSlide;
+                    gotItBtn.setAttribute('aria-disabled', String(!onLastSlide));
+                }
+
+                carousel.setAttribute('data-slide-index', String(currentIndex));
+            }
+
+            nextButtons.forEach((button) => {
+                button.addEventListener('click', function () {
+                    if (currentIndex < slides.length - 1) {
+                        currentIndex += 1;
+                        updateSlide();
+                    }
+                });
+            });
+
+            prevButtons.forEach((button) => {
+                button.addEventListener('click', function () {
+                    if (currentIndex > 0) {
+                        currentIndex -= 1;
+                        updateSlide();
+                    }
+                });
+            });
+
+            updateSlide();
+        })();
+    </script>
+
+        <aside class="side-tab" id="instructions-tab" aria-label="Instructions tab">
+            <div class="side-tab-header">
+                <button class="side-tab-toggle" id="tab-toggle" aria-expanded="false" aria-controls="tab-content">☰</button>
+                <h2 class="side-tab-title">Instructions</h2>
+            </div>
+            <div class="side-tab-content" id="tab-content" hidden>
+                <button class="submenu-toggle" aria-expanded="false" aria-controls="submenu-main" data-target="submenu-main">Main page</button>
+                <div class="submenu-content" id="submenu-main" hidden>
+                    Read the welcome instructions and use the "Got it!" button to continue.
+                </div>
+
+                <button class="submenu-toggle" aria-expanded="false" aria-controls="submenu-map" data-target="submenu-map">Map page</button>
+                <div class="submenu-content" id="submenu-map" hidden>
+                    Select one of the available soundscape locations to open that experience.
+                </div>
+
+                <button class="submenu-toggle" aria-expanded="false" aria-controls="submenu-navigation" data-target="submenu-navigation">Navigation</button>
+                <div class="submenu-content" id="submenu-navigation" hidden>
+                    To navigate appropriately, select your desired location by clicking on it.
+                </div>
+
+                <button class="submenu-toggle" aria-expanded="false" aria-controls="submenu-visual" data-target="submenu-visual">Visually impaired</button>
+                <div class="submenu-content" id="submenu-visual" hidden>
+                    Audio cues and text-to-speech support can guide you through each section.
+                </div>
+            </div>
+        </aside>
+
+    <script src="Script.js"></script>
+</body>
+</html>
