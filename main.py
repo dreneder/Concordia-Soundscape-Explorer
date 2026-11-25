@@ -28,7 +28,7 @@ mongo = PyMongo(app)
 
 @app.route("/")
 def index():
-    return render_template("map.html")
+    return render_template("index.html")
 
 
 @app.route("/about")
@@ -44,6 +44,10 @@ def contribute():
 @app.route("/map")
 def map_page():
     return render_template("map.html")
+
+@app.route("/list")
+def list_page():
+    return render_template("list.html")
 
 
 @app.route("/exploration")

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block cssblock %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/list.css') }}">
+{% endblock %}
+
+{% block content %}
+<div id="locationListView" class="location-list-view" data-exploration-url="{{ url_for('exploration') }}">
+    <section class="location-list-panel" aria-labelledby="locationListHeading">
+        <h1 id="locationListHeading" class="location-list-heading">Location List</h1>
+        <p class="location-list-copy">Browse campus locations with the keyboard or by clicking an item.</p>
+        <p id="locationEmptyState" class="location-empty-state" hidden>No locations are available right now.</p>
+        <div id="locationList" class="location-list" role="listbox" aria-label="Campus locations"></div>
+    </section>
+
+    <section class="location-detail-panel" aria-labelledby="locationDetailTitle">
+        <div class="location-detail-card">
+            <h2 id="locationDetailTitle" class="location-detail-heading">Select a location</h2>
+            <p id="locationDetailDescription" class="location-detail-copy">Choose a location from the list to see its information.</p>
+            <div id="locationDetailImageWrapper" class="location-detail-image-wrapper" hidden>
+                <img id="locationDetailImage" class="location-detail-image" alt="">
+            </div>
+            <a id="locationDetailExploreLink" class="location-detail-link" href="#" hidden>Explore</a>
+        </div>
+    </section>
+</div>
+
+<script src="{{ url_for('static', filename='js/locations.js') }}"></script>
+<script src="{{ url_for('static', filename='js/list.js') }}"></script>
+{% endblock %}
