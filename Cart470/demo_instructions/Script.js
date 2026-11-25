@@ -28,3 +28,49 @@ if (iGotItButton && instructionsContainer) {
                     });
                 });
             })();
+
+          (function () {
+            const carousel = document.getElementById('instructions-carousel');
+            if (!carousel) return;
+
+            const slides = Array.from(carousel.querySelectorAll('.tutorial-slide'));
+            const prevButtons = Array.from(carousel.querySelectorAll('.carousel-prev'));
+            const nextButtons = Array.from(carousel.querySelectorAll('.carousel-next'));
+            const gotItBtn = document.getElementById('got-it-button');
+            let currentIndex = 0;
+
+            function updateSlide() {
+                slides.forEach((slide, index) => {
+                    slide.hidden = index !== currentIndex;
+                });
+
+                const onLastSlide = currentIndex === slides.length - 1;
+
+                if (gotItBtn) {
+                    gotItBtn.disabled = !onLastSlide;
+                    gotItBtn.setAttribute('aria-disabled', String(!onLastSlide));
+                }
+
+                carousel.setAttribute('data-slide-index', String(currentIndex));
+            }
+
+            nextButtons.forEach((button) => {
+                button.addEventListener('click', function () {
+                    if (currentIndex < slides.length - 1) {
+                        currentIndex += 1;
+                        updateSlide();
+                    }
+                });
+            });
+
+            prevButtons.forEach((button) => {
+                button.addEventListener('click', function () {
+                    if (currentIndex > 0) {
+                        currentIndex -= 1;
+                        updateSlide();
+                    }
+                });
+            });
+
+            updateSlide();
+        })();    
