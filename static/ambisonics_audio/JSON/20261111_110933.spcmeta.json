@@ -1,0 +1,48 @@
+{
+  "bitDepth" : 24,
+  "bwf" : {
+    "description" : "Audio tests",
+    "note" : "Experiment ",
+    "originator" : "Multichannel REC",
+    "originatorReference" : "",
+    "project" : "Tests ",
+    "scene" : "",
+    "take" : "13",
+    "tape" : ""
+  },
+  "channelCount" : 84,
+  "createdAt" : "2026-11-11T16:09:33Z",
+  "isSPCMIC" : true,
+  "location" : {
+    "altitudeMeters" : 52.97750483918935,
+    "courseDegrees" : 122.69531925699258,
+    "horizontalAccuracyMeters" : 24.17677210973444,
+    "latitude" : 45.49587129414826,
+    "longitude" : -73.57715899798895,
+    "speedMetersPerSecond" : 0.8799999952316201,
+    "timestamp" : "2026-11-11T16:08:19Z",
+    "verticalAccuracyMeters" : 8.000000000000272
+  },
+  "sampleRate" : 48000,
+  "spcmic" : {
+    "convolutionBankName" : "spcmic_1oa_v2.bin",
+    "convolutionTaps" : 256,
+    "decoderMode" : 2,
+    "harpexOrientation" : 0,
+    "harpexPreset" : 4,
+    "leftCapIdx" : 30,
+    "openingDeg" : 90,
+    "pattern" : 0.5,
+    "pitchDeg" : 0,
+    "preset" : "Ambisonic Decoder",
+    "rightCapIdx" : 4,
+    "rollDeg" : 121,
+    "stereoDelaySamples" : 8,
+    "width" : 5,
+    "yawDeg" : 0
+  },
+  "ucs" : [
+    "TEST"
+  ],
+  "version" : 1
+}

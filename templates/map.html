@@ -18,6 +18,8 @@
 <div id="mapContainer">
     <div id="map" data-exploration-url="{{ url_for('exploration') }}"></div>
 </div>
-<script src="{{ url_for('static', filename='js/locations.js') }}"></script>
+<p id="mapLocationStatus" role="status" hidden></p>
+<script src="{{ url_for('static', filename='js/locations.js') }}"
+        data-locations-url="{{ url_for('locations_api') }}"></script>
 <script src="{{ url_for('static', filename='js/map.js') }}"></script>
 {% endblock %}

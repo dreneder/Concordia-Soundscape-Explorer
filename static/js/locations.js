@@ -1,6 +1,8 @@
 (function () {
     var defaultExplorationPath = '/exploration';
+    var locationsUrl = document.currentScript.dataset.locationsUrl;
 
+    /* Original campus locations
     var locations = [
         {
             id: 'hall',
@@ -75,20 +77,12 @@
             audio: null
         }
     ];
+    */
+
+    var locations = [];
 
     function cloneLocation(location) {
-        return {
-            id: location.id,
-            slug: location.slug,
-            name: location.name,
-            shortName: location.shortName,
-            description: location.description,
-            coordinates: location.coordinates.slice(),
-            markerType: location.markerType,
-            previewImage: location.previewImage,
-            panorama: location.panorama,
-            audio: location.audio
-        };
+        return Object.assign({}, location, { coordinates: location.coordinates.slice() });
     }
 
     function buildExplorationUrl(baseUrl, location) {
@@ -98,7 +92,12 @@
     }
 
     function defaultLocationLoader() {
-        return Promise.resolve(locations.map(cloneLocation));
+        return fetch(locationsUrl).then(function (response) {
+            if (!response.ok) {
+                throw new Error('Could not load locations');
+            }
+            return response.json();
+        });
     }
 
     var locationLoader = defaultLocationLoader;
@@ -109,7 +108,10 @@
         },
 
         loadLocations: function () {
-            return locationLoader();
+            return locationLoader().then(function (loadedLocations) {
+                locations = loadedLocations;
+                return locations.map(cloneLocation);
+            });
         },
 
         setLocationLoader: function (nextLoader) {
