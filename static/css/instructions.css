@@ -204,3 +204,15 @@
 .side-tab-title { text-align: left; }
 .submenu-toggle { color: #4b1027; }
 .instructions-content button:focus-visible, .side-tab button:focus-visible { outline: 3px solid #bd8b35; outline-offset: 2px; }
+
+/* Introduction and direct view navigation */
+.tutorial-intro-copy { width: 100%; padding: 16px; box-sizing: border-box; background: #f4e9ed; border-radius: 10px; text-align: left; line-height: 1.6; }
+.tutorial-intro-copy h2 { color: #4b1027; margin: 0 0 16px; font-size: clamp(1.2rem, 3vw, 1.6rem); text-align: center; }
+.tutorial-intro-copy p + p { margin-top: 14px; }
+.tutorial-introduction { margin-bottom: 16px; }
+.sidebar-view-nav { display: grid; gap: 6px; padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid #919191; }
+.sidebar-view-heading { font-weight: bold; font-size: 14px; margin: 0 0 4px; padding: 0; color: #4b1027; }
+.sidebar-view-nav a { display: block; padding: 10px; border: 1px solid #6f1d3b; border-radius: 6px; color: #4b1027; background: #fff; text-decoration: none; font-size: 14px; font-weight: bold; }
+.sidebar-view-nav a:hover { background: #f4e9ed; }
+.sidebar-view-nav a[aria-current="page"] { background: #4b1027; color: #fff; }
+.sidebar-view-nav a:focus-visible { outline: 3px solid #bd8b35; outline-offset: 2px; }

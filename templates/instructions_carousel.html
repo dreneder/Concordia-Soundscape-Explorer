@@ -7,7 +7,19 @@
             </div>
 
             <div class="tutorial-slide" data-slide="0">
+                <div class="tutorial-media tutorial-introduction">
+                    <section class="tutorial-intro-copy" aria-labelledby="tutorial-intro-title">
+                        <h2 id="tutorial-intro-title">What is the Soundscape Explorer?</h2>
+                        <p><b>The Concordia Soundscape Explorer</b> is a project designed to provide an <b>immersive</b> audio-visual simulation of the Concordia campus that allows users to fully experience select locations remotely.</p>
+    <p>This program is designed to be friendly for those with visual impairments. The map offers a visual representation of the locations, whereas the list view allows users to navigate the locations using the arrow keys.</p>
+                    </section>
+                    <button type="button" class="carousel-next" aria-label="Next tutorial step">→</button>
+                </div>
+            </div>
+
+            <div class="tutorial-slide" data-slide="1" hidden>
                 <div class="tutorial-media">
+                    <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
                     <img src="{{ url_for('static', filename='images/instructions/step-1.png') }}" alt="Tutorial step 1: accessibility support" class="tutorial-image">
                     <button class="carousel-next" aria-label="Next tutorial step">→</button>
                 </div>
@@ -19,7 +31,7 @@
                 </div>
             </div>
 
-            <div class="tutorial-slide" data-slide="1" hidden>
+            <div class="tutorial-slide" data-slide="2" hidden>
                 <div class="tutorial-media">
                     <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
                     <img src="{{ url_for('static', filename='images/instructions/step-2.png') }}" alt="Tutorial step 2: choose a soundscape" class="tutorial-image">
@@ -33,7 +45,7 @@
                 </div>
             </div>
 
-            <div class="tutorial-slide" data-slide="2" hidden>
+            <div class="tutorial-slide" data-slide="3" hidden>
                 <div class="tutorial-media">
                     <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
                     <img src="{{ url_for('static', filename='images/instructions/step-3.png') }}" alt="Tutorial step 3: campus location ambience" class="tutorial-image">
@@ -47,7 +59,7 @@
                 </div>
             </div>
 
-            <div class="tutorial-slide" data-slide="3" hidden>
+            <div class="tutorial-slide" data-slide="4" hidden>
                 <div class="tutorial-media">
                     <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
                     <img src="{{ url_for('static', filename='images/instructions/step-4.jpg') }}" alt="Tutorial step 4: build your own immersive scene" class="tutorial-image">
@@ -61,7 +73,7 @@
                 </div>
             </div>
 
-            <div class="tutorial-slide" data-slide="4" hidden>
+            <div class="tutorial-slide" data-slide="5" hidden>
                 <div class="tutorial-media">
                     <button class="carousel-prev" aria-label="Previous tutorial step">←</button>
                     <img src="{{ url_for('static', filename='images/instructions/step-5.jpg') }}" alt="Tutorial step 5: use side instructions panel" class="tutorial-image">

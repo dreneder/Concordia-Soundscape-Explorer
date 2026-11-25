@@ -6,6 +6,7 @@ if (iGotItButton && instructionsContainer) {
 		instructionsContainer.hidden = true;
         document.querySelectorAll('[data-tutorial-inert]').forEach(el => { el.inert = false; el.removeAttribute('data-tutorial-inert'); });
         document.getElementById('tab-toggle')?.focus();
+        if (typeof map !== 'undefined' && typeof map.invalidateSize === 'function') map.invalidateSize();
 	});
 }
 

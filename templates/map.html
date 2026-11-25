@@ -3,7 +3,7 @@
 {% block cssblock %}
 <link rel="stylesheet" href="{{url_for('static',filename='css/map.css')}}">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
 {% endblock %}
 
 
@@ -14,9 +14,9 @@
 {% endblock %}
 
 {% block content %}
-<!-- <h1>Map: Concordia Downtown Campus</h1> -->
+
 <div id="mapContainer">
-    <div id="map" data-exploration-url="{{ url_for('exploration') }}"></div>
+    <div id="map" aria-label="Campus soundscape map" data-exploration-url="{{ url_for('exploration') }}"></div>
 </div>
 <script src="{{ url_for('static', filename='js/locations.js') }}"></script>
 <script src="{{ url_for('static', filename='js/map.js') }}"></script>
