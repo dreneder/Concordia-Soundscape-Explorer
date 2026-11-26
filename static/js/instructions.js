@@ -56,6 +56,7 @@ if (iGotItButton && instructionsContainer) {
                 }
 
                 carousel.setAttribute('data-slide-index', String(currentIndex));
+                document.getElementById("tutorial-progress").textContent = `${currentIndex + 1} / ${slides.length}`;
             }
 
             nextButtons.forEach((button) => {

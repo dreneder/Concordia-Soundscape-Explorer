@@ -216,3 +216,48 @@
 .sidebar-view-nav a:hover { background: #f4e9ed; }
 .sidebar-view-nav a[aria-current="page"] { background: #4b1027; color: #fff; }
 .sidebar-view-nav a:focus-visible { outline: 3px solid #bd8b35; outline-offset: 2px; }
+
+/* V4: responsive near-fullscreen screenshot walkthrough */
+.instructions-content { width: 94vw; height: 94vh; height: 94dvh; max-height: none; padding: 0; display: flex; flex-direction: column; overflow: auto; gap: 8px; }
+.instructions-header { flex: 0 0 auto; margin: 0; min-height: 0; padding: 12px 20px; gap: 16px; font-size: clamp(1rem, 2vw, 1.5rem); }
+#tutorial-progress { white-space: nowrap; font-size: .8em; font-weight: normal; }
+.tutorial-slide { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+@media (min-height: 600px) { .tutorial-slide { flex: 1 1 0; } }
+.tutorial-step-title { color: #4b1027; margin: 0; font-size: clamp(1.1rem, 2vw, 1.6rem); }
+.tutorial-media { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; grid-template-rows: minmax(0, 1fr); gap: 10px; padding: 0; align-items: center; }
+.tutorial-image { grid-column: 2; grid-row: 1; width: 100%; height: 100%; min-height: 0; max-height: none; object-fit: contain; border-radius: 4px; }
+.carousel-prev, .carousel-next { position: static; transform: none; grid-row: 1; padding: 8px; width: 44px; }
+.carousel-prev { grid-column: 1; } .carousel-next { grid-column: 3; }
+.tutorial-introduction { margin: 0; }
+.tutorial-intro-copy { grid-column: 2; grid-row: 1; max-width: 850px; justify-self: center; padding: clamp(16px, 4vw, 48px); font-size: clamp(1rem, 1.6vw, 1.3rem); }
+.instructions-body { flex: 0 0 auto; margin: 0; min-height: 0; border: 1px solid #dfcbd3; border-radius: 8px; background: #f4e9ed; color: #4b1027; padding: 10px 16px; font-size: clamp(.9rem, 1.2vw, 1.1rem); line-height: 1.45; }
+.instructions-button { flex: 0 0 auto; align-self: center; margin: 0 0 12px; font-size: 1.1rem; }
+@media (max-height: 599px), (max-width: 600px) { .tutorial-slide { flex: 1 0 auto; } .tutorial-media { flex: 0 0 auto; grid-template-rows: auto; } .tutorial-image { height: auto; } .tutorial-slide { padding: 0 8px; } .tutorial-media { gap: 4px; grid-template-columns: 36px minmax(0,1fr) 36px; } .carousel-prev,.carousel-next { width: 36px; } }
+
+/* V4.2: compact carousel framing, without cropping screenshots. */
+.instructions-content {
+    width: min(94vw, calc(188vh - 170px));
+    width: min(94vw, calc(188dvh - 170px));
+    gap: 4px;
+    border-radius: 12px;
+}
+.instructions-header { padding: 8px 12px; border-radius: 12px 12px 0 0; }
+.tutorial-slide { padding: 0 8px; gap: 4px; }
+.tutorial-media { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; }
+.tutorial-image { border-radius: 2px; }
+.instructions-body { padding: 6px 10px; }
+.instructions-button { margin-bottom: 6px; }
+/* Text-only welcome page does not need a full-screen frame. */
+.instructions-content:has(.tutorial-introduction):has(.tutorial-slide[data-slide="0"]:not([hidden])) {
+    width: min(940px, 94vw);
+    height: auto;
+    max-height: 94vh;
+    max-height: 94dvh;
+}
+.tutorial-slide[data-slide="0"] { flex: 0 0 auto; }
+.tutorial-introduction { flex: 0 0 auto; grid-template-rows: auto; }
+.tutorial-intro-copy { padding: clamp(16px, 3vw, 32px); }
+@media (max-height: 599px), (max-width: 600px) {
+    .instructions-content { width: 94vw; height: auto; max-height: 94vh; max-height: 94dvh; }
+    .tutorial-media { grid-template-columns: 36px minmax(0, 1fr) 36px; }
+}
