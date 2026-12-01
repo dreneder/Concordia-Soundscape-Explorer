@@ -70,6 +70,11 @@ function handleListKeydown(event) {
         return;
     }
 
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        detailExploreLinkElement.click();
+    }
+
     if (event.key === 'ArrowDown') {
         event.preventDefault();
         updateSelection(Math.min(selectedIndex + 1, locations.length - 1), true);

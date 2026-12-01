@@ -25,6 +25,7 @@
     </section>
 </div>
 
-<script src="{{ url_for('static', filename='js/locations.js') }}"></script>
+<script src="{{ url_for('static', filename='js/locations.js') }}"
+        data-locations-url="{{ url_for('locations_api') }}"></script>
 <script src="{{ url_for('static', filename='js/list.js') }}"></script>
 {% endblock %}
