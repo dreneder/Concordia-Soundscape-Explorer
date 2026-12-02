@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Explore the soundscape | Concordia Soundscape Explorer</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/exploration.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructions.css') }}">
+    <script defer src="{{ url_for('static', filename='js/instructions.js') }}"></script>
 </head>
 <body class="mouse-look"
     {% if panorama_url %}data-panorama-url="{{ panorama_url }}"{% endif %}
@@ -31,5 +33,6 @@
     </section>
     <script src="https://www.gstatic.com/external_hosted/omnitone/build/omnitone.min.js"></script>
     <script type="module" src="{{ url_for('static', filename='js/exploration.js') }}"></script>
+    {% include 'instructions_sidebar.html' %}
 </body>
 </html>

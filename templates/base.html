@@ -14,6 +14,9 @@
     {% block scriptblock %}
     {% endblock %}
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/instructions.css') }}">
+    <script defer src="{{ url_for('static', filename='js/instructions.js') }}"></script>
+
     </head>
     <body>
         <header> 
@@ -28,5 +31,7 @@
         </main>
         <footer>
         </footer>
+        {% include 'instructions_sidebar.html' %}
+        {% if request.endpoint == 'map_page' %}{% include 'instructions_carousel.html' %}{% endif %}
     </body>
 </html>

@@ -7,7 +7,7 @@ from urllib.parse import quote
 from urllib.request import urlopen
 
 from dotenv import load_dotenv
-from flask import Flask, Response, abort, jsonify, render_template, request, url_for
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, url_for
 
 load_dotenv()
 load_dotenv(Path.home() / ".config" / "soundscape-explorer" / ".env")
@@ -51,7 +51,7 @@ def read_location_documents():
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return redirect(url_for("map_page"))
 
 
 @app.route("/about")

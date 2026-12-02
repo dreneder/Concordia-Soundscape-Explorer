@@ -1,84 +1,180 @@
 const iGotItButton = document.getElementById('got-it-button');
 const instructionsContainer = document.querySelector('.instructions-container');
+const tutorialStorageKey = 'soundscapeTutorialSeen';
 
-if (iGotItButton && instructionsContainer) {
-	iGotItButton.addEventListener('click', () => {
-		instructionsContainer.hidden = true;
-        document.querySelectorAll('[data-tutorial-inert]').forEach(el => { el.inert = false; el.removeAttribute('data-tutorial-inert'); });
-        document.getElementById('tab-toggle')?.focus();
-        if (typeof map !== 'undefined' && typeof map.invalidateSize === 'function') map.invalidateSize();
-	});
+function readTutorialSeen() {
+    try {
+        return window.localStorage.getItem(tutorialStorageKey) === 'true';
+    } catch {
+        return false;
+    }
 }
 
-            (function () {
-                const tab = document.getElementById('instructions-tab');
-                const toggle = document.getElementById('tab-toggle');
-                const tabContent = document.getElementById('tab-content');
+function writeTutorialSeen() {
+    try {
+        window.localStorage.setItem(tutorialStorageKey, 'true');
+    } catch {
+        // Ignore storage failures and keep the tutorial functional.
+    }
+}
 
-                toggle.addEventListener('click', function () {
-                    const isExpanded = tab.classList.toggle('expanded');
-                    tabContent.hidden = !isExpanded;
-                    toggle.setAttribute('aria-expanded', String(isExpanded));
-                });
+function shouldForceTutorialOpen() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('tutorial') === '1';
+}
 
-                document.querySelectorAll('.submenu-toggle').forEach(function (button) {
-                    button.addEventListener('click', function () {
-                        const targetId = button.getAttribute('data-target');
-                        const content = document.getElementById(targetId);
-                        const open = content.hidden;
-                        content.hidden = !open;
-                        button.setAttribute('aria-expanded', String(open));
-                    });
-                });
-            })();
+function clearTutorialQueryParam() {
+    if (!shouldForceTutorialOpen()) {
+        return;
+    }
 
-          (function () {
-            const carousel = document.getElementById('instructions-carousel');
-            if (!carousel) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('tutorial');
+    window.history.replaceState({}, document.title, url.toString());
+}
 
-            const slides = Array.from(carousel.querySelectorAll('.tutorial-slide'));
-            const prevButtons = Array.from(carousel.querySelectorAll('.carousel-prev'));
-            const nextButtons = Array.from(carousel.querySelectorAll('.carousel-next'));
-            const gotItBtn = document.getElementById('got-it-button');
-            let currentIndex = 0;
-            document.querySelectorAll('body > header, body > main, body > footer, body > .side-tab').forEach(el => { el.inert = true; el.setAttribute('data-tutorial-inert', ''); });
+if (iGotItButton && instructionsContainer) {
+    iGotItButton.addEventListener('click', () => {
+        writeTutorialSeen();
+        clearTutorialQueryParam();
+        instructionsContainer.hidden = true;
+        document.querySelectorAll('[data-tutorial-inert]').forEach((element) => {
+            element.inert = false;
+            element.removeAttribute('data-tutorial-inert');
+        });
+        document.getElementById('tab-toggle')?.focus();
+        if (typeof map !== 'undefined' && typeof map.invalidateSize === 'function') {
+            map.invalidateSize();
+        }
+    });
+}
 
-            function updateSlide() {
-                slides.forEach((slide, index) => {
-                    slide.hidden = index !== currentIndex;
-                });
+(function () {
+    const tab = document.getElementById('instructions-tab');
+    const toggle = document.getElementById('tab-toggle');
+    const tabContent = document.getElementById('tab-content');
 
-                const onLastSlide = currentIndex === slides.length - 1;
+    if (!tab || !toggle || !tabContent) {
+        return;
+    }
 
-                if (gotItBtn) {
-                    gotItBtn.disabled = !onLastSlide;
-                    gotItBtn.setAttribute('aria-disabled', String(!onLastSlide));
-                }
+    toggle.addEventListener('click', function () {
+        const isExpanded = tab.classList.toggle('expanded');
+        tabContent.hidden = !isExpanded;
+        toggle.setAttribute('aria-expanded', String(isExpanded));
+    });
 
-                carousel.setAttribute('data-slide-index', String(currentIndex));
-                document.getElementById("tutorial-progress").textContent = `${currentIndex + 1} / ${slides.length}`;
+    document.querySelectorAll('.submenu-toggle').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const targetId = button.getAttribute('data-target');
+            const content = targetId ? document.getElementById(targetId) : null;
+            if (!content) {
+                return;
             }
 
-            nextButtons.forEach((button) => {
-                button.addEventListener('click', function () {
-                    if (currentIndex < slides.length - 1) {
-                        currentIndex += 1;
-                        updateSlide();
-                        slides[currentIndex].querySelector(currentIndex === slides.length - 1 ? ".carousel-prev" : ".carousel-next")?.focus();
-                    }
-                });
-            });
+            const open = content.hidden;
+            content.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+        });
+    });
+})();
 
-            prevButtons.forEach((button) => {
-                button.addEventListener('click', function () {
-                    if (currentIndex > 0) {
-                        currentIndex -= 1;
-                        updateSlide();
-                        slides[currentIndex].querySelector(currentIndex === slides.length - 1 ? ".carousel-prev" : ".carousel-next")?.focus();
-                    }
-                });
-            });
+(function () {
+    const carousel = document.getElementById('instructions-carousel');
+    if (!carousel) {
+        return;
+    }
 
-            updateSlide();
-            slides[0].querySelector(".carousel-next")?.focus();
-        })();    
+    const forceTutorialOpen = shouldForceTutorialOpen();
+    if (readTutorialSeen() && !forceTutorialOpen) {
+        instructionsContainer.hidden = true;
+        return;
+    }
+
+    const slides = Array.from(carousel.querySelectorAll('.tutorial-slide'));
+    const prevButtons = Array.from(carousel.querySelectorAll('.carousel-prev'));
+    const nextButtons = Array.from(carousel.querySelectorAll('.carousel-next'));
+    const gotItBtn = document.getElementById('got-it-button');
+    const progress = document.getElementById('tutorial-progress');
+    let currentIndex = 0;
+
+    function focusActiveSlideControl() {
+        if (currentIndex === slides.length - 1 && gotItBtn && !gotItBtn.disabled) {
+            gotItBtn.focus();
+            return;
+        }
+
+        slides[currentIndex]
+            ?.querySelector(currentIndex === slides.length - 1 ? '.carousel-prev' : '.carousel-next')
+            ?.focus();
+    }
+
+    function moveSlide(step) {
+        const nextIndex = Math.min(Math.max(currentIndex + step, 0), slides.length - 1);
+        if (nextIndex === currentIndex) {
+            return;
+        }
+
+        currentIndex = nextIndex;
+        updateSlide();
+        focusActiveSlideControl();
+    }
+
+    Array.from(document.body.children).forEach((element) => {
+        if (element === carousel || element.contains(carousel)) {
+            return;
+        }
+
+        element.inert = true;
+        element.setAttribute('data-tutorial-inert', '');
+    });
+
+    function updateSlide() {
+        slides.forEach((slide, index) => {
+            slide.hidden = index !== currentIndex;
+        });
+
+        const onLastSlide = currentIndex === slides.length - 1;
+
+        if (gotItBtn) {
+            gotItBtn.disabled = !onLastSlide;
+            gotItBtn.setAttribute('aria-disabled', String(!onLastSlide));
+        }
+
+        carousel.setAttribute('data-slide-index', String(currentIndex));
+        if (progress) {
+            progress.textContent = `${currentIndex + 1} / ${slides.length}`;
+        }
+    }
+
+    nextButtons.forEach((button) => {
+        button.addEventListener('click', function () {
+            moveSlide(1);
+        });
+    });
+
+    prevButtons.forEach((button) => {
+        button.addEventListener('click', function () {
+            moveSlide(-1);
+        });
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (instructionsContainer?.hidden) {
+            return;
+        }
+
+        if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            moveSlide(1);
+        }
+
+        if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            moveSlide(-1);
+        }
+    });
+
+    updateSlide();
+    focusActiveSlideControl();
+})();
