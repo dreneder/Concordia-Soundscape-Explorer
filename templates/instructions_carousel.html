@@ -1,0 +1,91 @@
+<div class="instructions-container" id="welcome-instructions" role="dialog" aria-modal="true"
+    aria-label="Welcome instructions">
+    <div class="instructions-content" id="instructions-carousel" data-slide-index="0">
+        <div class="instructions-header">
+            <p>Welcome to the Concordia Soundscape Explorer</p><span id="tutorial-progress" aria-live="polite">1 /
+                6</span>
+        </div>
+        <div class="tutorial-slide" data-slide="0">
+            <div class="tutorial-media tutorial-introduction">
+                <section class="tutorial-intro-copy">
+                    <h2>What is the Soundscape Explorer?</h2>
+                    <p>The Concordia Soundscape Explorer is an immersive audio-visual simulation of the Concordia
+                        campus, allowing you to experience selected locations remotely through 360° imagery and spatial
+                        sound.</p>
+                    <p>Explore using the interactive map or the keyboard-friendly location list. This tutorial will
+                        guide you through selecting a location, exploring a scene and accessing instructions.</p>
+                </section><button type="button" class="carousel-next" aria-label="Next tutorial step">→</button>
+            </div>
+        </div>
+        <div class="tutorial-slide" data-slide="1" hidden>
+            <h2 class="tutorial-step-title">Map View</h2>
+            <div class="tutorial-media"><button type="button" class="carousel-prev"
+                    aria-label="Previous tutorial step">←</button><img
+                    src="{{ url_for('static', filename='images/instructions/walkthrough-1.png') }}"
+                    alt="Campus map with red building and intersection markers." class="tutorial-image"><button
+                    type="button" class="carousel-next" aria-label="Next tutorial step">→</button></div>
+            <div class="instructions-body tutorial-textbox">
+                <p>The interactive map is your starting point. Browse existing soundscape locations across the Concordia
+                    campus. When contributing a new location, give it a name and use the coordinates where the panorama
+                    and sound recording were captured.</p>
+            </div>
+        </div>
+        <div class="tutorial-slide" data-slide="2" hidden>
+            <h2 class="tutorial-step-title">Select a soundscape</h2>
+            <div class="tutorial-media"><button type="button" class="carousel-prev"
+                    aria-label="Previous tutorial step">←</button><img
+                    src="{{ url_for('static', filename='images/instructions/walkthrough-2.png') }}"
+                    alt="Webster Library marker selected, displaying a description and Explore link."
+                    class="tutorial-image"><button type="button" class="carousel-next"
+                    aria-label="Next tutorial step">→</button></div>
+            <div class="instructions-body tutorial-textbox">
+                <p>Click a location marker to display its name and description. Select Explore to enter the immersive
+                    scene associated with that location.</p>
+            </div>
+        </div>
+        <div class="tutorial-slide" data-slide="3" hidden>
+            <h2 class="tutorial-step-title">Explore the immersive 3D scene</h2>
+            <div class="tutorial-media"><button type="button" class="carousel-prev"
+                    aria-label="Previous tutorial step">←</button><img
+                    src="{{ url_for('static', filename='images/instructions/walkthrough-3.png') }}"
+                    alt="360-degree campus street panorama with audio playback and upload controls."
+                    class="tutorial-image"><button type="button" class="carousel-next"
+                    aria-label="Next tutorial step">→</button></div>
+            <div class="instructions-body tutorial-textbox">
+                <p>Look around the 360° panorama and listen to its spatial audio when available. Press F to capture or
+                    release the mouse, move the mouse to look around, and use the playback and volume controls. You can
+                    also load a panorama and a first- to third-order AmbiX WAV recording. Headphones are recommended.
+                </p>
+            </div>
+        </div>
+        <div class="tutorial-slide" data-slide="4" hidden>
+            <h2 class="tutorial-step-title">Instructions and view selection</h2>
+            <div class="tutorial-media"><button type="button" class="carousel-prev"
+                    aria-label="Previous tutorial step">←</button><img
+                    src="{{ url_for('static', filename='images/instructions/walkthrough-4.png') }}"
+                    alt="Campus map with the expanded Instructions sidebar and Map View and Location List View links."
+                    class="tutorial-image"><button type="button" class="carousel-next"
+                    aria-label="Next tutorial step">→</button></div>
+            <div class="instructions-body tutorial-textbox">
+                <p>Open the Instructions panel using the menu button on the right at any time. Review the navigation
+                    guidance or switch between Map View and Location List View without repeating the welcome tutorial.
+                </p>
+            </div>
+        </div>
+        <div class="tutorial-slide" data-slide="5" hidden>
+            <h2 class="tutorial-step-title">Keyboard-friendly Location List</h2>
+            <div class="tutorial-media"><button type="button" class="carousel-prev"
+                    aria-label="Previous tutorial step">←</button><img
+                    src="{{ url_for('static', filename='images/instructions/walkthrough-5.png') }}"
+                    alt="Location list on the left and selected building description with Explore button on the right."
+                    class="tutorial-image"></div>
+            <div class="instructions-body tutorial-textbox">
+                <p>Use the Up and Down arrow keys while focused on the location list to browse available soundscapes.
+                    Press Enter to explore the selected location, or click Explore. The list provides an alternative to
+                    navigating the map visually.</p>
+            </div>
+        </div>
+        <button type="button" class="instructions-button" id="got-it-button" disabled aria-disabled="true">Got
+            it!</button>
+    </div>
+</div>
