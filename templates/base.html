@@ -19,7 +19,7 @@
         <header> 
             <h2><a class="site-title" href="{{ url_for('index') }}">Concordia Soundscape Explorer</a></h2>
             <nav aria-label="Main navigation">
-                <a href="{{ url_for('contribute') }}"{% if request.endpoint == 'contribute' %} aria-current="page"{% endif %}>Contribute</a>
+                <!-- <a href="{{ url_for('contribute') }}"{% if request.endpoint == 'contribute' %} aria-current="page"{% endif %}>Contribute</a> -->
                 <a href="{{ url_for('about') }}"{% if request.endpoint == 'about' %} aria-current="page"{% endif %}>About</a>
             </nav>
         </header>
