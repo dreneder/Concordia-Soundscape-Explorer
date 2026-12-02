@@ -1,28 +1,18 @@
+import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import URLError
-from urllib.parse import quote, quote_plus
+from urllib.parse import quote
 from urllib.request import urlopen
 
-from bson.json_util import RELAXED_JSON_OPTIONS, loads
 from dotenv import load_dotenv
 from flask import Flask, Response, abort, jsonify, render_template, request, url_for
-from flask_pymongo import PyMongo
-from pymongo.errors import PyMongoError
 
 load_dotenv()
 load_dotenv(Path.home() / ".config" / "soundscape-explorer" / ".env")
 
-db_user = os.getenv("MONGODB_USER")
-db_pass = os.getenv("DATABASE_PASSWORD")
-db_name = os.getenv("DATABASE_NAME", "Soundscape_Explorer")
-
 app = Flask(__name__)
-
-# Leave one location data source uncommented.
-app.config["LOCATION_DATA_SOURCE"] = "mongo"
-# app.config["LOCATION_DATA_SOURCE"] = "json"  # Read static/js/JSON/database.json.
 DATABASE_JSON_PATH = Path(app.static_folder) / "js" / "JSON" / "database.json"
 
 app.config["AUDIO_BASE_URL"] = os.getenv(
@@ -36,35 +26,27 @@ PHOTOS_360 = {
     "c298890b": "360_photos/c298890b.jpg",
 }
 
-mongo_uri = os.getenv("MONGODB_URI")
-if not mongo_uri and db_user and db_pass:
-    mongo_uri = (
-        f"mongodb+srv://{quote_plus(db_user)}:{quote_plus(db_pass)}"
-        "@cluster0.6ifd1w5.mongodb.net/?retryWrites=true&w=majority"
-    )
 
-mongo = PyMongo()
-if mongo_uri and app.config["LOCATION_DATA_SOURCE"] == "mongo":
-    app.config["MONGO_URI"] = mongo_uri
-    mongo.init_app(app, tz_aware=True, serverSelectionTimeoutMS=5000)
+def read_location_documents():
+    with DATABASE_JSON_PATH.open(encoding="utf-8") as database:
+        records = json.load(database)
+    if not isinstance(records, list) or any(
+        not isinstance(record, dict) or "_id" not in record for record in records
+    ):
+        raise ValueError("The database must contain a list of location records with IDs.")
 
-
-def read_location_documents(fields, location_id=None):
-    if app.config["LOCATION_DATA_SOURCE"] == "json":
-        documents = loads(
-            DATABASE_JSON_PATH.read_text(encoding="utf-8"),
-            json_options=RELAXED_JSON_OPTIONS.with_options(tz_aware=True, tzinfo=timezone.utc),
-        )
-        if location_id is None:
-            return documents
-        return (document for document in documents if document["_id"] == location_id)
-
-    if mongo.cx is None:
-        raise PyMongoError("MongoDB is not configured.")
-
-    query = {} if location_id is None else {"_id": location_id}
-    documents = mongo.cx[db_name].locations.find(query, fields)
-    return documents.sort("recordedAt", 1) if location_id is None else documents
+    for record in records:
+        recorded_at = record.get("recordedAt")
+        if isinstance(recorded_at, dict):
+            recorded_at = recorded_at.get("$date")
+        if isinstance(recorded_at, str):
+            timestamp = datetime.fromisoformat(recorded_at.replace("Z", "+00:00"))
+            if timestamp.tzinfo is None:
+                timestamp = timestamp.replace(tzinfo=timezone.utc)
+            record["recordedAt"] = timestamp.astimezone(timezone.utc)
+        else:
+            record["recordedAt"] = None
+    return records
 
 
 @app.route("/")
@@ -89,21 +71,12 @@ def map_page():
 
 @app.get("/api/locations")
 def locations_api():
-    if app.config["LOCATION_DATA_SOURCE"] == "mongo" and mongo.cx is None:
-        return jsonify(error="MongoDB is not configured."), 503
-
-    fields = {
-        "name": 1,
-        "shortName": 1,
-        "description": 1,
-        "markerType": 1,
-        "recordedAt": 1,
-        "location": 1,
-        "media.photo": 1,
-    }
     locations = []
     try:
-        for record in read_location_documents(fields):
+        records = read_location_documents()
+        earliest = datetime.min.replace(tzinfo=timezone.utc)
+        records.sort(key=lambda record: record["recordedAt"] or earliest)
+        for record in records:
             gps = record.get("location") or {}
             latitude = gps.get("latitude")
             longitude = gps.get("longitude")
@@ -135,7 +108,7 @@ def locations_api():
                 "accuracyMeters": gps.get("accuracyMeters"),
                 "previewImage": url_for("static", filename=photo) if photo else None,
             })
-    except (OSError, ValueError, PyMongoError) as error:
+    except (OSError, ValueError) as error:
         app.logger.warning("Could not load locations (%s)", type(error).__name__)
         return jsonify(error="Locations are temporarily unavailable."), 503
 
@@ -170,9 +143,9 @@ def exploration():
 
 def get_recording(location_id):
     try:
-        records = read_location_documents({"media": 1}, location_id=location_id)
-        record = next(iter(records), None)
-    except (OSError, ValueError, PyMongoError) as error:
+        records = read_location_documents()
+        record = next((record for record in records if str(record["_id"]) == location_id), None)
+    except (OSError, ValueError) as error:
         app.logger.warning("Could not load recording (%s)", type(error).__name__)
         abort(503, description="Recording locations are temporarily unavailable.")
 
