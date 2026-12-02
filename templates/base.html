@@ -14,9 +14,7 @@
     {% block scriptblock %}
     {% endblock %}
 
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/instructions.css') }}">
-    <script defer src="{{ url_for('static', filename='js/instructions.js') }}"></script>
-</head>
+    </head>
     <body>
         <header> 
             <h2><a class="site-title" href="{{ url_for('index') }}">Concordia Soundscape Explorer</a></h2>
@@ -30,7 +28,5 @@
         </main>
         <footer>
         </footer>
-        {% include 'instructions_sidebar.html' %}
-    {% if request.endpoint == 'index' %}{% include 'instructions_carousel.html' %}{% endif %}
-</body>
+    </body>
 </html>

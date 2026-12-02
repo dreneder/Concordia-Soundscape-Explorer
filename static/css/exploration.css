@@ -1,106 +1,128 @@
-        body {
-            margin: 0;
-            background: #111;
-            color: white;
-            font: 14px system-ui
-        }
+body {
+    margin: 0;
+    background: #151412;
+    color: #fff;
+    font: 14px system-ui, sans-serif;
+}
 
-        canvas {
-            display: block
-        }
+#panorama {
+    position: fixed;
+    inset: 0;
+}
 
-        #controls {
-            position: fixed;
-            z-index: 2;
-            top: 12px;
-            left: 12px;
-            background: #111e;
-            padding: 14px;
-            border-radius: 10px;
-            max-width: 340px
-        }
+#panorama canvas {
+    display: block;
+    cursor: pointer;
+}
 
-        label {
-            display: block;
-            margin: 9px 0
-        }
+body.mouse-look, body.mouse-look * {
+    cursor: none !important;
+}
 
-        input[type=file] {
-            width: 100%
-        }
+#panoramaStatus {
+    position: fixed;
+    top: 76px;
+    left: 16px;
+    margin: 0;
+}
 
-        #audioStatus {
-            font-size: 12px;
-            line-height: 1.5
-        }
+.scene-header {
+    position: fixed;
+    z-index: 1;
+    inset: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 16px;
+    background: linear-gradient(#151412e6, transparent);
+    pointer-events: none;
+}
 
-        button {
-            padding: 8px 12px;
-            background: #343b49;
-            color: white;
-            border: 1px solid #647084;
-            border-radius: 6px;
-            cursor: pointer
-        }
+.scene-header h1 {
+    margin: 0;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    text-shadow: 0 1px 4px #000;
+}
 
-        button:hover:not(:disabled) {
-            background: #48566a
-        }
+.back-button, .player button {
+    padding: 8px 14px;
+    border: 1px solid #ffffff52;
+    border-radius: 999px;
+    background: #211e1b;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+}
 
-        button:disabled {
-            opacity: .45;
-            cursor: not-allowed
-        }
+.back-button:hover, .player button:hover:not(:disabled) {
+    background: #44392e;
+}
 
-        #transport {
-            border-top: 1px solid #555;
-            margin-top: 12px;
-            padding-top: 12px
-        }
+.player button:disabled {
+    opacity: .55;
+    cursor: default;
+}
 
-        #transportButtons {
-            display: flex;
-            gap: 7px;
-            flex-wrap: wrap
-        }
+.player {
+    position: fixed;
+    z-index: 1;
+    inset: auto 12px 16px;
+    width: min(560px, calc(100% - 24px));
+    box-sizing: border-box;
+    margin: auto;
+    padding: 12px 16px;
+    border: 1px solid #ffffff40;
+    border-radius: 16px;
+    background: #211e1bf2;
+}
 
-        #audioSeek {
-            width: 100%;
-            margin: 12px 0 4px
-        }
+#audioStatus {
+    margin: 6px 0 0;
+    color: #f3e8d9;
+    font-size: .85rem;
+}
 
-        #timelineTimes {
-            display: flex;
-            justify-content: space-between;
-            font-variant-numeric: tabular-nums;
-            color: #ddd
-        }
+#audioStatus:empty {
+    margin-top: 0;
+}
 
-        #controls {
-            box-sizing: border-box;
-            width: min(365px, calc(100vw - 24px));
-            max-height: calc(100vh - 24px);
-            overflow: auto
-        }
+.player-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-variant-numeric: tabular-nums;
+}
 
-        .back-button {
-            position: fixed;
-            top: 12px;
-            left: 12px;
-            z-index: 3;
-            padding: 8px 12px;
-            background: #343b49;
-            color: white;
-            text-decoration: none;
-            border: 1px solid #647084;
-            border-radius: 6px;
-        }
+#playPauseAudio {
+    min-width: 65px;
+}
 
-        .back-button:hover {
-            background: #48566a;
-        }
+#audioSeek {
+    flex: 1;
+    min-width: 52px;
+}
 
-        #controls {
-            top: 60px;
-            max-height: calc(100vh - 72px);
-        }
+.player input {
+    accent-color: #edbe85;
+}
+
+.volume {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.volume input {
+    width: 64px;
+}
+
+.controls-note {
+    margin: 8px 0 0;
+    color: #f3e8d9;
+    font-size: .75rem;
+    line-height: 1.4;
+}
