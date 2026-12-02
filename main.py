@@ -1,11 +1,13 @@
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import URLError
 from urllib.parse import quote, quote_plus
+from urllib.request import urlopen
 
 from bson.json_util import RELAXED_JSON_OPTIONS, loads
 from dotenv import load_dotenv
-from flask import Flask, abort, jsonify, render_template, request, url_for
+from flask import Flask, Response, abort, jsonify, render_template, request, url_for
 from flask_pymongo import PyMongo
 from pymongo.errors import PyMongoError
 
@@ -151,10 +153,24 @@ def exploration():
     if not location_id:
         return render_template("exploration.html")
 
+    record = get_recording(location_id)
+    media = record.get("media") or {}
+    photo = media.get("photo")
+    audio_url = None
+    if app.config["AUDIO_BASE_URL"] and media.get("audio"):
+        audio_url = url_for("recording_audio", location_id=location_id)
+
+    return render_template(
+        "exploration.html",
+        location_id=location_id,
+        panorama_url=url_for("static", filename=photo) if photo else None,
+        audio_url=audio_url,
+    )
+
+
+def get_recording(location_id):
     try:
-        records = read_location_documents(
-            {"media.photo": 1, "media.audio": 1}, location_id=location_id
-        )
+        records = read_location_documents({"media": 1}, location_id=location_id)
         record = next(iter(records), None)
     except (OSError, ValueError, PyMongoError) as error:
         app.logger.warning("Could not load recording (%s)", type(error).__name__)
@@ -163,21 +179,32 @@ def exploration():
     if record is None:
         abort(404, description="Recording location not found.")
 
-    media = record.get("media") or {}
-    photo = media.get("photo")
-    audio_base_url = app.config["AUDIO_BASE_URL"]
-    audio_filename = media.get("audio")
-    audio_url = None
-    if audio_base_url and audio_filename:
-        audio_url = f"{audio_base_url}/{quote(audio_filename, safe='')}"
+    return record
 
-    return render_template(
-        "exploration.html",
-        location_id=location_id,
-        panorama_url=url_for("static", filename=photo) if photo else None,
-        audio_url=audio_url,
-        audio_filename=audio_filename,
-    )
+
+@app.get("/recordings/<location_id>/audio")
+def recording_audio(location_id):
+    record = get_recording(location_id)
+    filename = (record.get("media") or {}).get("audio")
+    base_url = app.config["AUDIO_BASE_URL"]
+    if not filename or not base_url:
+        abort(404, description="Audio for this location is unavailable.")
+
+    try:
+        upstream = urlopen(f"{base_url}/{quote(filename, safe='')}", timeout=30)
+    except (URLError, TimeoutError):
+        abort(502, description="The recording could not be loaded.")
+
+    def chunks():
+        with upstream:
+            for chunk in iter(lambda: upstream.read(256 * 1024), b""):
+                yield chunk
+
+    response = Response(chunks(), mimetype="audio/wav")
+    response.call_on_close(upstream.close)
+    if upstream.headers.get("Content-Length"):
+        response.content_length = upstream.headers["Content-Length"]
+    return response
 
 
 if __name__ == "__main__":
