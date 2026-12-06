@@ -4,14 +4,26 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.m
 // Full-sphere orders 1/2/3: 4 / 9 / 16 channels.
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111111);
-const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
+const panoramaElement = document.getElementById('panorama');
+const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 const sphereMaterial = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
 scene.add(new THREE.Mesh(new THREE.SphereGeometry(300, 128, 128), sphereMaterial));
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(innerWidth, innerHeight);
-document.getElementById('panorama').appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+panoramaElement.appendChild(renderer.domElement);
+
+function resizeScene() {
+  const width = Math.max(panoramaElement.clientWidth, 1);
+  const height = Math.max(panoramaElement.clientHeight, 1);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height);
+}
+resizeScene();
+window.addEventListener('resize', resizeScene);
+if ('ResizeObserver' in window) new ResizeObserver(resizeScene).observe(panoramaElement);
 
 const status = document.getElementById('audioStatus');
 const volumeSlider = document.getElementById('volumeSlider');
@@ -114,6 +126,10 @@ function updateAudioRotation() {
 async function loadRecording(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error('The recording could not be loaded.');
+  const sizeBytes = Number(response.headers.get('Content-Length'));
+  if (sizeBytes > 50 * 1024 * 1024) {
+    setStatus(`Loading a ${Math.round(sizeBytes / (1024 * 1024))} MB recording. This may take a few minutes…`);
+  }
   const buffer = await context.decodeAudioData(await response.arrayBuffer());
   if (buffer.numberOfChannels !== 1) {
     const order = { 4: 1, 9: 2, 16: 3 }[buffer.numberOfChannels];
@@ -173,6 +189,15 @@ function lookAround(deltaX, deltaY) {
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
 }
 
+document.getElementById('turnLeft')?.addEventListener('click', () => {
+  lookAround(350, 0);
+  updateAudioRotation();
+});
+document.getElementById('turnRight')?.addEventListener('click', () => {
+  lookAround(-350, 0);
+  updateAudioRotation();
+});
+
 const canvas = renderer.domElement;
 const horizontalEdgeZone = 32;
 const verticalEdgeZone = 80;
@@ -194,8 +219,9 @@ canvas.addEventListener('click', event => {
 canvas.addEventListener('mousemove', event => {
   if (!mouseLookEnabled) return;
   lookAround(event.movementX, event.movementY);
-  edgeTurnSpeed = getEdgeSpeed(event.clientX, canvas.clientWidth, horizontalEdgeZone);
-  edgeTiltSpeed = getEdgeSpeed(event.clientY, canvas.clientHeight, verticalEdgeZone);
+  const bounds = canvas.getBoundingClientRect();
+  edgeTurnSpeed = getEdgeSpeed(event.clientX - bounds.left, bounds.width, horizontalEdgeZone);
+  edgeTiltSpeed = getEdgeSpeed(event.clientY - bounds.top, bounds.height, verticalEdgeZone);
 });
 
 function getEdgeSpeed(position, dimension, zone) {
@@ -237,12 +263,6 @@ function animate(frameTime) {
   renderer.render(scene, camera);
 }
 requestAnimationFrame(animate);
-window.addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
-
 const { panoramaUrl, audioUrl } = document.body.dataset;
 if (panoramaUrl) {
   textureLoader.load(panoramaUrl, texture => {

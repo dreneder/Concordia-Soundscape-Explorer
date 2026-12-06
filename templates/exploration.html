@@ -3,34 +3,67 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Explore the soundscape | Concordia Soundscape Explorer</title>
+    <title>{{ location_name or 'Explore a soundscape' }} | Soundscape Explorer</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/exploration.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/instructions.css') }}">
     <script defer src="{{ url_for('static', filename='js/instructions.js') }}"></script>
 </head>
-<body class="mouse-look"
+<body class="exploration-page mouse-look"
     {% if panorama_url %}data-panorama-url="{{ panorama_url }}"{% endif %}
     {% if audio_url %}data-audio-url="{{ audio_url }}"{% endif %}>
     <header class="scene-header">
-        <a href="{{ url_for('map_page') }}" class="back-button">← Back to map</a>
-        <h1>Concordia Soundscape Explorer</h1>
+        <a class="scene-brand" href="{{ url_for('map_page') }}">Soundscape Explorer</a>
+        <a href="{{ back_url or url_for('map_page') }}" class="back-button">← Back to all locations</a>
     </header>
-    <main id="panorama" aria-label="360-degree campus panorama"></main>
-    <p id="panoramaStatus" role="status" {% if panorama_url %}hidden{% endif %}>{{ "The panorama could not be loaded." if location_id else "Choose a location from the map." }}</p>
-    <section class="player" aria-label="Soundscape audio">
-        <div class="player-controls">
-            <button id="playPauseAudio" disabled>Play</button>
-            <output id="audioElapsed">0:00</output>
-            <input id="audioSeek" type="range" min="0" max="1" value="0" step="0.01"
-                disabled aria-label="Playback position">
-            <output id="audioDuration">0:00</output>
-            <label class="volume">Volume
-                <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8">
-            </label>
+    <main class="exploration-shell">
+        <div class="scene-intro">
+            <p class="eyebrow">Campus soundscape</p>
+            <h1>{{ location_name or 'Choose a campus recording' }}</h1>
+            <p>{{ location_description or 'Choose a place from the map or list to explore its panorama and recording.' }}</p>
         </div>
-        <p class="controls-note">Move mouse to look · Click panorama to play · Esc for cursor · Arrow keys for volume</p>
-        <p id="audioStatus" role="status" aria-live="polite">{% if audio_url %}Loading soundscape…{% elif location_id %}Audio is unavailable for this location.{% endif %}</p>
-    </section>
+        <div class="exploration-grid">
+            <section class="player" aria-labelledby="listenTitle">
+                <p class="eyebrow">Recording at this place</p>
+                <h2 id="listenTitle">Listen to the soundscape</h2>
+                {% if not name_verified and location_id %}<p class="verification-note">Place name being verified</p>{% endif %}
+                <p class="listening-copy">Press Play to hear the location. Headphones are recommended for spatial audio.</p>
+                <div class="player-controls">
+                    <button id="playPauseAudio" type="button" disabled>Play</button>
+                    <div class="timeline">
+                        <output id="audioElapsed">0:00</output>
+                        <input id="audioSeek" type="range" min="0" max="1" value="0" step="0.01"
+                            disabled aria-label="Playback position">
+                        <output id="audioDuration">0:00</output>
+                    </div>
+                    <label class="volume">Volume
+                        <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8">
+                    </label>
+                </div>
+                <p id="audioStatus" role="status" aria-live="polite">{% if audio_url %}Loading recording…{% elif location_id %}Audio is not ready for this location yet.{% endif %}</p>
+                <div class="place-details">
+                    <h3>About this recording</h3>
+                    <p>{{ location_description or 'Select a location to see its recording details.' }}</p>
+                    <p>Audio playback and place details remain available without using the 360° view.</p>
+                </div>
+            </section>
+            <section class="panorama-card" aria-label="360 degree campus view">
+                <div class="panorama-viewport">
+                    <div id="panorama" aria-hidden="true"></div>
+                    <p id="panoramaStatus" role="status" {% if panorama_url %}hidden{% endif %}>{{ "The panorama could not be loaded. You can still use the audio player." if location_id else "Choose a location from the map or list." }}</p>
+                </div>
+                <div class="panorama-footer">
+                    <div>
+                        <strong>360° view</strong>
+                        <p>Move your mouse to look around, or use the turn buttons. Press Esc to show your cursor.</p>
+                    </div>
+                    <div class="turn-controls">
+                        <button id="turnLeft" type="button">Turn left</button>
+                        <button id="turnRight" type="button">Turn right</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
     <script src="https://www.gstatic.com/external_hosted/omnitone/build/omnitone.min.js"></script>
     <script type="module" src="{{ url_for('static', filename='js/exploration.js') }}"></script>
     {% include 'instructions_sidebar.html' %}

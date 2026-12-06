@@ -1,15 +1,30 @@
 {% extends "base.html" %}
+{% block mainclass %}browse-main{% endblock %}
 
 {% block cssblock %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/list.css') }}">
 {% endblock %}
 
 {% block content %}
+<section class="browse-intro list-intro" aria-labelledby="listPageTitle">
+    <div>
+        <p class="eyebrow">Campus soundscapes</p>
+        <h1 id="listPageTitle">Find a campus soundscape</h1>
+        <p>Browse places using your keyboard, then open a recording.</p>
+    </div>
+    <a class="how-link" href="{{ url_for('map_page', tutorial=1) }}">How it works</a>
+</section>
+<nav class="view-switch list-view-switch" aria-label="Choose a browse view">
+    <a href="{{ url_for('map_page') }}">Map with list</a>
+    <a href="{{ url_for('list_page') }}" aria-current="page">Keyboard friendly list</a>
+</nav>
 <div id="locationListView" class="location-list-view" data-exploration-url="{{ url_for('exploration') }}">
     <section class="location-list-panel" aria-labelledby="locationListHeading">
-        <h1 id="locationListHeading" class="location-list-heading">Location List</h1>
-        <p class="location-list-copy">Browse campus locations with the keyboard or by clicking an item.</p>
-        <p id="locationEmptyState" class="location-empty-state" hidden>No locations are available right now.</p>
+        <h2 id="locationListHeading" class="location-list-heading">Places with recordings</h2>
+        <p class="location-list-copy">Use Up and Down to choose a place, then Enter to explore it.</p>
+        <label class="search-label" for="locationSearch">Search recordings</label>
+        <input id="locationSearch" type="search" placeholder="Search by place or date" autocomplete="off">
+        <p id="locationEmptyState" class="location-empty-state" role="status" hidden>No locations are available right now.</p>
         <div id="locationList" class="location-list" role="listbox" aria-label="Campus locations"></div>
     </section>
 
@@ -20,7 +35,7 @@
             <div id="locationDetailImageWrapper" class="location-detail-image-wrapper" hidden>
                 <img id="locationDetailImage" class="location-detail-image" alt="">
             </div>
-            <a id="locationDetailExploreLink" class="location-detail-link" href="#" hidden>Explore</a>
+            <a id="locationDetailExploreLink" class="location-detail-link" href="#" hidden>Listen at this place</a>
         </div>
     </section>
 </div>

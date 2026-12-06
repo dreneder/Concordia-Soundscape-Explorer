@@ -6,8 +6,10 @@ var detailDescriptionElement = document.getElementById('locationDetailDescriptio
 var detailImageElement = document.getElementById('locationDetailImage');
 var detailImageWrapperElement = document.getElementById('locationDetailImageWrapper');
 var detailExploreLinkElement = document.getElementById('locationDetailExploreLink');
+var searchInput = document.getElementById('locationSearch');
 
 var locations = [];
+var allLocations = [];
 var selectedIndex = -1;
 
 function showEmptyState(title, description) {
@@ -26,7 +28,7 @@ function updateDetailPanel(location) {
     detailExploreLinkElement.href = window.locationStore.buildExplorationUrl(
         listRoot.dataset.explorationUrl,
         location
-    );
+    ) + '&view=list';
     detailExploreLinkElement.hidden = false;
 
     if (location.previewImage) {
@@ -125,13 +127,13 @@ function buildListItem(location, index) {
     return item;
 }
 
-function renderLocationList(loadedLocations) {
+function renderLocationList(loadedLocations, shouldFocus = true) {
     locations = loadedLocations;
 
     if (locations.length === 0) {
         showEmptyState(
-            'No locations available',
-            'When locations are added, they will appear here automatically.'
+            allLocations.length ? 'No matching recordings' : 'No locations available',
+            allLocations.length ? 'Try a different search term.' : 'When locations are added, they will appear here automatically.'
         );
         return;
     }
@@ -145,14 +147,24 @@ function renderLocationList(loadedLocations) {
         listElement.appendChild(buildListItem(location, index));
     });
 
-    updateSelection(selectedIndex, true);
+    updateSelection(selectedIndex, shouldFocus);
 }
 
 listElement.addEventListener('keydown', handleListKeydown);
+searchInput?.addEventListener('input', function () {
+    var query = searchInput.value.trim().toLowerCase();
+    renderLocationList(allLocations.filter(function (location) {
+        return [location.name, location.shortName, location.description, location.recordedAt]
+            .filter(Boolean).join(' ').toLowerCase().includes(query);
+    }), false);
+});
 
 window.locationStore
     .loadLocations()
-    .then(renderLocationList)
+    .then(function (loadedLocations) {
+        allLocations = loadedLocations;
+        renderLocationList(loadedLocations);
+    })
     .catch(function () {
         showEmptyState(
             'Locations unavailable',

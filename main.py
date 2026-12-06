@@ -2,6 +2,7 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from urllib.error import URLError
 from urllib.parse import quote
 from urllib.request import urlopen
@@ -25,6 +26,28 @@ PHOTOS_360 = {
     "b88a5f79": "360_photos/b88a5f79.jpg",
     "c298890b": "360_photos/c298890b.jpg",
 }
+
+LOCAL_TIMEZONE = ZoneInfo("America/Toronto")
+
+
+def display_name(record):
+    """Use a factual recording label until a place name is verified."""
+    location_id = str(record["_id"])
+    name = str(record.get("name") or "").strip()
+    if name and name != location_id:
+        return name
+
+    recorded_at = record.get("recordedAt")
+    if isinstance(recorded_at, datetime):
+        local_time = recorded_at.astimezone(LOCAL_TIMEZONE)
+        time_label = local_time.strftime("%I:%M %p").lstrip("0")
+        return f"Campus recording · {local_time:%b} {local_time.day}, {time_label}"
+    return "Campus recording · name pending verification"
+
+
+def has_verified_name(record):
+    name = str(record.get("name") or "").strip()
+    return bool(name and name != str(record["_id"]))
 
 
 def read_location_documents():
@@ -99,14 +122,15 @@ def locations_api():
             locations.append({
                 "id": location_id,
                 "slug": location_id,
-                "name": record.get("name") or location_id,
-                "shortName": record.get("shortName") or "",
-                "description": record.get("description") or "",
+                "name": display_name(record),
+                "shortName": record.get("shortName") or ("Campus location" if has_verified_name(record) else "Place name being verified"),
+                "description": record.get("description") or ("Explore this location's panorama and recording." if has_verified_name(record) else "The exact place name is being verified. You can still explore its panorama and recording."),
                 "markerType": record.get("markerType"),
                 "recordedAt": recorded_at,
                 "coordinates": [latitude, longitude],
                 "accuracyMeters": gps.get("accuracyMeters"),
                 "previewImage": url_for("static", filename=photo) if photo else None,
+                "hasAudio": bool((record.get("media") or {}).get("audio")),
             })
     except (OSError, ValueError) as error:
         app.logger.warning("Could not load locations (%s)", type(error).__name__)
@@ -136,6 +160,10 @@ def exploration():
     return render_template(
         "exploration.html",
         location_id=location_id,
+        location_name=display_name(record),
+        location_description=record.get("description") or ("Explore the panorama and listen to the recording from this campus location." if has_verified_name(record) else "The exact place name is being verified. You can still explore the panorama and recording."),
+        name_verified=has_verified_name(record),
+        back_url=url_for("list_page") if request.args.get("view") == "list" else url_for("map_page"),
         panorama_url=url_for("static", filename=photo) if photo else None,
         audio_url=audio_url,
     )

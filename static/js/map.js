@@ -86,14 +86,52 @@ function buildPopupContent(location, explorationUrl) {
 
     var exploreLink = document.createElement('a');
     exploreLink.href = window.locationStore.buildExplorationUrl(explorationUrl, location);
-    exploreLink.textContent = 'Explore';
+    exploreLink.textContent = 'Listen at this place';
 
     content.appendChild(exploreLink);
 
     return content;
 }
 
+var browseSearch = document.getElementById('browseSearch');
+var browseLocationList = document.getElementById('browseLocationList');
+var browseCount = document.getElementById('browseCount');
+
+function renderBrowseList(locations) {
+    if (!browseLocationList) return;
+    var query = (browseSearch?.value || '').trim().toLowerCase();
+    var matches = locations.filter(function (location) {
+        var searchable = [location.name, location.shortName, location.description, location.recordedAt]
+            .filter(Boolean).join(' ').toLowerCase();
+        return searchable.includes(query);
+    });
+
+    browseCount.textContent = matches.length === 1 ? '1 recording' : matches.length + ' recordings';
+    browseLocationList.replaceChildren();
+    if (!matches.length) {
+        var empty = document.createElement('p');
+        empty.textContent = locations.length ? 'No recordings match your search.' : 'No recordings are available yet.';
+        browseLocationList.appendChild(empty);
+        return;
+    }
+
+    matches.forEach(function (location) {
+        var link = document.createElement('a');
+        link.className = 'browse-location-link';
+        link.href = window.locationStore.buildExplorationUrl(document.getElementById('map').dataset.explorationUrl, location);
+
+        var name = document.createElement('strong');
+        name.textContent = location.name;
+        var details = document.createElement('small');
+        details.textContent = location.shortName || 'Campus recording';
+        link.append(name, details);
+        browseLocationList.appendChild(link);
+    });
+}
+
 function renderMapLocations(locations) {
+    renderBrowseList(locations);
+    browseSearch?.addEventListener('input', function () { renderBrowseList(locations); });
     if (locations.length === 0) {
         mapLocationStatus.textContent = 'No locations available.';
         mapLocationStatus.hidden = false;
@@ -114,4 +152,6 @@ function renderMapLocations(locations) {
 window.locationStore.loadLocations().then(renderMapLocations).catch(function () {
     mapLocationStatus.textContent = 'Could not load locations. Please try again later.';
     mapLocationStatus.hidden = false;
+    if (browseCount) browseCount.textContent = 'Recordings unavailable';
+    if (browseLocationList) browseLocationList.textContent = 'Please refresh the page to try again.';
 });

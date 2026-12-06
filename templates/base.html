@@ -1,6 +1,8 @@
 <!doctype html>
-<html>
+<html lang="en">
     <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
@@ -9,7 +11,7 @@
     {% block cssblock %}
     {% endblock %}
 
-    <title>Concordia Soundscape Explorer</title>
+    <title>Soundscape Explorer | Campus recordings</title>
 
     {% block scriptblock %}
     {% endblock %}
@@ -19,14 +21,17 @@
 
     </head>
     <body>
-        <header> 
-            <h2><a class="site-title" href="{{ url_for('index') }}">Concordia Soundscape Explorer</a></h2>
+        <header class="site-header">
+            <a class="site-brand" href="{{ url_for('index') }}" aria-label="Soundscape Explorer, browse campus">
+                <span class="site-title">Soundscape Explorer</span>
+                <span class="site-kicker">A campus listening project</span>
+            </a>
             <nav aria-label="Main navigation">
-                <!-- <a href="{{ url_for('contribute') }}"{% if request.endpoint == 'contribute' %} aria-current="page"{% endif %}>Contribute</a> -->
-                <a href="{{ url_for('about') }}"{% if request.endpoint == 'about' %} aria-current="page"{% endif %}>About</a>
+                <a href="{{ url_for('map_page') }}"{% if request.endpoint in ('map_page', 'list_page') %} aria-current="page"{% endif %}>Browse campus</a>
+                <a href="{{ url_for('about') }}"{% if request.endpoint == 'about' %} aria-current="page"{% endif %}>About the project</a>
             </nav>
         </header>
-        <main>
+        <main class="{% block mainclass %}{% endblock %}">
         {% block content %}{% endblock %}
         </main>
         <footer>
