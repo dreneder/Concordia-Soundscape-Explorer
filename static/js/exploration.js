@@ -142,10 +142,12 @@ async function playRecording() {
   }
 }
 
-playPauseButton.addEventListener('click', () => {
+function togglePlayback() {
   if (isPlaying) pausePlayback();
   else void playRecording();
-});
+}
+
+playPauseButton.addEventListener('click', togglePlayback);
 
 seekSlider?.addEventListener('pointerdown', () => { seeking = true; });
 seekSlider?.addEventListener('input', e => {
@@ -189,7 +191,7 @@ function setMouseLook(enabled) {
 canvas.addEventListener('click', event => {
   if (event.button !== 0) return;
   setMouseLook(true);
-  void playRecording();
+  togglePlayback();
 });
 canvas.addEventListener('mousemove', event => {
   if (!mouseLookEnabled) return;
@@ -217,7 +219,8 @@ document.addEventListener('keydown', e => {
     setMouseLook(false);
     return;
   }
-  if (e.target instanceof HTMLElement && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
+  if (e.target instanceof HTMLElement &&
+      (e.target.closest('#instructions-tab.expanded') || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName))) return;
   const volumeSteps = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05 };
   if (Object.hasOwn(volumeSteps, e.key)) {
     e.preventDefault();
@@ -257,4 +260,50 @@ if (panoramaUrl) {
 const recordingReady = audioUrl && loadRecording(audioUrl).catch(error => {
   console.error(error);
   setStatus('Audio is unavailable. Refresh the page to try again.');
+});
+
+const locationMenu = document.getElementById('instructions-tab');
+const locationList = document.getElementById('exploreLocationList');
+const locationStatus = document.getElementById('exploreLocationsStatus');
+let locationLoadPending = false;
+
+document.getElementById('tab-toggle').addEventListener('click', async () => {
+  if (!locationMenu.classList.contains('expanded')) return;
+  setMouseLook(false);
+  if (locationStatus.hidden || locationLoadPending) return;
+
+  locationLoadPending = true;
+  locationStatus.textContent = 'Loading locations…';
+  try {
+    const store = window.locationStore;
+    const locations = await store.loadLocations();
+    for (const location of locations) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = store.buildExplorationUrl(locationMenu.dataset.explorationUrl, location);
+      if (location.previewImage) {
+        const thumbnail = document.createElement('img');
+        thumbnail.alt = '';
+        thumbnail.loading = 'lazy';
+        thumbnail.decoding = 'async';
+        thumbnail.width = 64;
+        thumbnail.height = 38;
+        thumbnail.addEventListener('error', () => thumbnail.remove(), {once: true});
+        thumbnail.src = locationMenu.dataset.thumbnailBase + encodeURIComponent(location.id) + '.jpg';
+        link.appendChild(thumbnail);
+      }
+      link.append(location.name);
+      if (location.id === locationMenu.dataset.currentLocation) {
+        link.setAttribute('aria-current', 'page');
+      }
+      item.appendChild(link);
+      locationList.appendChild(item);
+    }
+    locationStatus.hidden = locations.length > 0;
+    if (!locations.length) locationStatus.textContent = 'No locations available.';
+  } catch {
+    locationStatus.textContent = 'Locations couldn’t load. Close and reopen to try again.';
+  } finally {
+    locationLoadPending = false;
+  }
 });

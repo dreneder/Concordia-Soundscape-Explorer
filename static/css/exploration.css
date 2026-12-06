@@ -126,3 +126,27 @@ body.mouse-look, body.mouse-look * {
     font-size: .75rem;
     line-height: 1.4;
 }
+
+#exploreLocationList {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    list-style: none;
+}
+
+#exploreLocationsStatus {
+    margin: 0 0 8px;
+    color: #111827;
+}
+
+#exploreLocationList a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#exploreLocationList img {
+    flex: none;
+    object-fit: cover;
+    border-radius: 4px;
+}
