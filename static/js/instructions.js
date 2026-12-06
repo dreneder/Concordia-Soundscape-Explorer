@@ -1,4 +1,5 @@
 const iGotItButton = document.getElementById('got-it-button');
+const skipTutorialButton = document.getElementById('skip-tutorial');
 const instructionsContainer = document.querySelector('.instructions-container');
 const tutorialStorageKey = 'soundscapeTutorialSeen';
 
@@ -33,8 +34,8 @@ function clearTutorialQueryParam() {
     window.history.replaceState({}, document.title, url.toString());
 }
 
-if (iGotItButton && instructionsContainer) {
-    iGotItButton.addEventListener('click', () => {
+if (instructionsContainer) {
+    const closeTutorial = () => {
         writeTutorialSeen();
         clearTutorialQueryParam();
         instructionsContainer.hidden = true;
@@ -46,7 +47,9 @@ if (iGotItButton && instructionsContainer) {
         if (typeof map !== 'undefined' && typeof map.invalidateSize === 'function') {
             map.invalidateSize();
         }
-    });
+    };
+    iGotItButton?.addEventListener('click', closeTutorial);
+    skipTutorialButton?.addEventListener('click', closeTutorial);
 }
 
 (function () {

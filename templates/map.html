@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block mainclass %}browse-main{% endblock %}
 
 {% block cssblock %}
 <link rel="stylesheet" href="{{url_for('static',filename='css/map.css')}}">
@@ -14,11 +15,36 @@
 {% endblock %}
 
 {% block content %}
-<!-- <h1>Map: Concordia Downtown Campus</h1> -->
-<div id="mapContainer">
-    <div id="map" data-exploration-url="{{ url_for('exploration') }}"></div>
-</div>
-<p id="mapLocationStatus" role="status" hidden></p>
+<section class="browse-page" aria-labelledby="browseTitle">
+    <div class="browse-intro">
+        <div>
+            <p class="eyebrow">Campus soundscapes</p>
+            <h1 id="browseTitle">Find a campus soundscape</h1>
+            <p>Choose a recording from the list or map, then listen and look around.</p>
+        </div>
+        <a class="how-link" href="{{ url_for('map_page', tutorial=1) }}">How it works</a>
+    </div>
+    <nav class="view-switch" aria-label="Choose a browse view">
+        <a href="{{ url_for('map_page') }}" aria-current="page">Map with list</a>
+        <a href="{{ url_for('list_page') }}">Keyboard friendly list</a>
+    </nav>
+    <div class="browse-layout">
+        <section class="browse-list-panel" aria-labelledby="browseListTitle">
+            <h2 id="browseListTitle">Places with recordings</h2>
+            <label class="search-label" for="browseSearch">Search recordings</label>
+            <input id="browseSearch" type="search" placeholder="Search by place or date" autocomplete="off">
+            <p id="browseCount" class="browse-count" aria-live="polite">Loading recordings…</p>
+            <div id="browseLocationList" class="browse-location-list"></div>
+            <p class="browse-list-hint">Prefer the keyboard? Open the keyboard friendly list above.</p>
+        </section>
+        <section class="browse-map-panel" aria-label="Campus recording map">
+            <div id="mapContainer">
+                <div id="map" data-exploration-url="{{ url_for('exploration') }}"></div>
+            </div>
+            <p id="mapLocationStatus" role="status" hidden></p>
+        </section>
+    </div>
+</section>
 <script src="{{ url_for('static', filename='js/locations.js') }}"
         data-locations-url="{{ url_for('locations_api') }}"></script>
 <script src="{{ url_for('static', filename='js/map.js') }}"></script>

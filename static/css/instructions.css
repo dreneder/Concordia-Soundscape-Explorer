@@ -199,6 +199,9 @@
 .instructions-button { background: #4b1027; margin: 0; }
 .instructions-button:disabled { opacity: .5; cursor: not-allowed; }
 .side-tab { box-sizing: border-box; z-index: 10000; max-height: 75vh; }
+.side-tab { border-color: #e7dedf; background: #fff; box-shadow: 0 8px 30px rgba(75, 16, 39, 0.16); }
+.side-tab-header { background: #faf8f6; }
+.side-tab-title { color: #4b1027; }
 .side-tab-content { max-height: 60vh; overflow: auto; }
 .side-tab-toggle { flex-shrink: 0; background: #4b1027; }
 .side-tab-title { text-align: left; }
@@ -219,6 +222,7 @@
 
 /* V4: responsive near-fullscreen screenshot walkthrough */
 .instructions-content { width: 94vw; height: 94vh; height: 94dvh; max-height: none; padding: 0; display: flex; flex-direction: column; overflow: auto; gap: 8px; }
+.instructions-container[hidden], .tutorial-slide[hidden] { display: none !important; }
 .instructions-header { flex: 0 0 auto; margin: 0; min-height: 0; padding: 12px 20px; gap: 16px; font-size: clamp(1rem, 2vw, 1.5rem); }
 #tutorial-progress { white-space: nowrap; font-size: .8em; font-weight: normal; }
 .tutorial-slide { flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
@@ -232,6 +236,10 @@
 .tutorial-intro-copy { grid-column: 2; grid-row: 1; max-width: 850px; justify-self: center; padding: clamp(16px, 4vw, 48px); font-size: clamp(1rem, 1.6vw, 1.3rem); }
 .instructions-body { flex: 0 0 auto; margin: 0; min-height: 0; border: 1px solid #dfcbd3; border-radius: 8px; background: #f4e9ed; color: #4b1027; padding: 10px 16px; font-size: clamp(.9rem, 1.2vw, 1.1rem); line-height: 1.45; }
 .instructions-button { flex: 0 0 auto; align-self: center; margin: 0 0 12px; font-size: 1.1rem; }
+.tutorial-actions { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0 1rem 0.75rem; }
+.tutorial-actions .instructions-button { margin: 0; align-self: auto; }
+#skip-tutorial { padding: 0.7rem 1rem; border: 1px solid #6f1d3b; border-radius: 0.55rem; background: #fff; color: #4b1027; font-weight: 700; cursor: pointer; }
+#skip-tutorial:hover { background: #f4e9ed; }
 @media (max-height: 599px), (max-width: 600px) { .tutorial-slide { flex: 1 0 auto; } .tutorial-media { flex: 0 0 auto; grid-template-rows: auto; } .tutorial-image { height: auto; } .tutorial-slide { padding: 0 8px; } .tutorial-media { gap: 4px; grid-template-columns: 36px minmax(0,1fr) 36px; } .carousel-prev,.carousel-next { width: 36px; } }
 
 /* V4.2: compact carousel framing, without cropping screenshots. */
