@@ -7,9 +7,12 @@ scene.background = new THREE.Color(0x111111);
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
-const sphereMaterial = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(300, 128, 128), sphereMaterial));
+const sphereGeometry = new THREE.SphereGeometry(300, 128, 128);
+sphereGeometry.scale(-1, 1, 1);
+const sphereMaterial = new THREE.MeshBasicMaterial();
+scene.add(new THREE.Mesh(sphereGeometry, sphereMaterial));
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(innerWidth, innerHeight);
 document.getElementById('panorama').appendChild(renderer.domElement);
 
@@ -263,14 +266,65 @@ const recordingReady = audioUrl && loadRecording(audioUrl).catch(error => {
 });
 
 const locationMenu = document.getElementById('instructions-tab');
+const locationToggle = document.getElementById('tab-toggle');
 const locationList = document.getElementById('exploreLocationList');
 const locationStatus = document.getElementById('exploreLocationsStatus');
 let locationLoadPending = false;
+let mouseLookBeforeLocations = false;
 
-document.getElementById('tab-toggle').addEventListener('click', async () => {
-  if (!locationMenu.classList.contains('expanded')) return;
+function focusLocation(link) {
+  link.focus({preventScroll: true});
+  link.scrollIntoView({block: 'nearest'});
+}
+
+function focusCurrentLocation() {
+  const link = locationList.querySelector('[aria-current="page"]') || locationList.querySelector('a');
+  if (link) focusLocation(link);
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key !== ' ' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target !== document.body && !locationList.contains(event.target)) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  const wasExpanded = locationMenu.classList.contains('expanded');
+  locationToggle.click();
+  if (wasExpanded) locationToggle.focus();
+});
+
+locationMenu.addEventListener('keydown', event => {
+  if (!locationMenu.classList.contains('expanded') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    locationToggle.click();
+    locationToggle.focus();
+    return;
+  }
+  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+
+  event.preventDefault();
+  const links = Array.from(locationList.querySelectorAll('a'));
+  if (!links.length) return;
+  const index = links.indexOf(document.activeElement);
+  const step = event.key === 'ArrowDown' ? 1 : -1;
+  const next = index === -1 ? (step === 1 ? 0 : links.length - 1)
+    : Math.min(Math.max(index + step, 0), links.length - 1);
+  focusLocation(links[next]);
+});
+
+locationToggle.addEventListener('click', async () => {
+  if (!locationMenu.classList.contains('expanded')) {
+    setMouseLook(mouseLookBeforeLocations);
+    return;
+  }
+  mouseLookBeforeLocations = mouseLookEnabled;
   setMouseLook(false);
-  if (locationStatus.hidden || locationLoadPending) return;
+  locationToggle.focus();
+  if (locationStatus.hidden) {
+    focusCurrentLocation();
+    return;
+  }
+  if (locationLoadPending) return;
 
   locationLoadPending = true;
   locationStatus.textContent = 'Loading locations…';
@@ -301,9 +355,33 @@ document.getElementById('tab-toggle').addEventListener('click', async () => {
     }
     locationStatus.hidden = locations.length > 0;
     if (!locations.length) locationStatus.textContent = 'No locations available.';
+    if (locationMenu.classList.contains('expanded') && document.activeElement === locationToggle) {
+      focusCurrentLocation();
+    }
   } catch {
     locationStatus.textContent = 'Locations couldn’t load. Close and reopen to try again.';
   } finally {
     locationLoadPending = false;
   }
 });
+
+const interfaceControls = '.scene-header, .player, #instructions-tab';
+const interfaceIdleDelay = 4000;
+let interfaceIdleTimer;
+
+function showInterface() {
+  document.body.classList.remove('interface-idle');
+  clearTimeout(interfaceIdleTimer);
+  interfaceIdleTimer = setTimeout(() => {
+    const focused = document.activeElement;
+    if (locationMenu.classList.contains('expanded') ||
+        (focused?.matches(':focus-visible') && focused.closest(interfaceControls))) return;
+    document.body.classList.add('interface-idle');
+  }, interfaceIdleDelay);
+}
+
+document.addEventListener('click', showInterface);
+document.addEventListener('keydown', showInterface);
+document.addEventListener('focusin', showInterface);
+document.addEventListener('focusout', showInterface);
+showInterface();

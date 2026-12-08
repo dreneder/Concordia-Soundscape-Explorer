@@ -29,20 +29,8 @@ body.mouse-look, body.mouse-look * {
 .scene-header {
     position: fixed;
     z-index: 1;
-    inset: 0 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 20px;
-    padding: 16px;
-    background: linear-gradient(#151412e6, transparent);
-    pointer-events: none;
-}
-
-.scene-header h1 {
-    margin: 0;
-    font-size: clamp(1rem, 2.5vw, 1.4rem);
-    text-shadow: 0 1px 4px #000;
+    top: 16px;
+    left: 16px;
 }
 
 .back-button, .player button {
@@ -149,4 +137,35 @@ body.mouse-look, body.mouse-look * {
     flex: none;
     object-fit: cover;
     border-radius: 4px;
+}
+
+.location-keys {
+    color: #374151;
+    margin: 0 0 8px;
+}
+
+.scene-header,
+.player {
+    transition: opacity 300ms ease;
+}
+
+#instructions-tab.side-tab {
+    transition: transform 250ms ease, opacity 300ms ease;
+}
+
+.interface-idle :is(.scene-header, .player, #instructions-tab) {
+    opacity: 0;
+}
+
+.interface-idle :is(.scene-header, .player, #instructions-tab),
+.interface-idle :is(.scene-header, .player, #instructions-tab) * {
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene-header,
+    .player,
+    #instructions-tab.side-tab {
+        transition: none;
+    }
 }
