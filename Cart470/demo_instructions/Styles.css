@@ -1,3 +1,4 @@
+/* full-screen overlay for the tutorial demo */
 .instructions-container {
     background-color: #8b0000a4;
     width: 100vw;
@@ -109,6 +110,7 @@
 .carousel-prev:hover {
     background-color: #8b0000;
 }
+/* the help tab can stay open after the slides are closed */
 .side-tab {
                 position: fixed;
                 top: 20%;

@@ -81,6 +81,7 @@
 
     var locations = [];
 
+    // each view gets its own copy, including the coordinates array
     function cloneLocation(location) {
         return Object.assign({}, location, { coordinates: location.coordinates.slice() });
     }
@@ -91,6 +92,7 @@
         return safeBaseUrl + separator + 'location=' + encodeURIComponent(location.slug);
     }
 
+    // locationsUrl comes from the script tag in the Flask template
     function defaultLocationLoader() {
         return fetch(locationsUrl).then(function (response) {
             if (!response.ok) {
@@ -100,6 +102,7 @@
         });
     }
 
+    // the shared store is used by the map, list, and panorama pages
     var locationLoader = defaultLocationLoader;
 
     window.locationStore = {

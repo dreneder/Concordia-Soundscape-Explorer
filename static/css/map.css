@@ -1,3 +1,4 @@
+/* Leaflet needs a container with a height before it can draw the map */
 #mapContainer { 
     display: flex;
     flex: 1;

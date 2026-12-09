@@ -9,6 +9,7 @@
             display: block
         }
 
+        /* put upload and playback controls above the canvas */
         #controls {
             position: fixed;
             z-index: 2;
@@ -52,6 +53,7 @@
             cursor: not-allowed
         }
 
+        /* playback and timeline controls */
         #transport {
             border-top: 1px solid #555;
             margin-top: 12px;

@@ -10,6 +10,7 @@
                     <a href="{{ url_for('list_page') }}"{% if request.endpoint == 'list_page' %} aria-current="page"{% endif %}>Location List View</a>
                 </nav>
 
+                {# data-target matches the panel ID so all sections use the same toggle code #}
                 <button class="submenu-toggle" aria-expanded="false" aria-controls="submenu-main" data-target="submenu-main">Welcome tutorial</button>
                 <div class="submenu-content" id="submenu-main" hidden>
                     Read the welcome instructions and use the "Got it!" button to continue. <a href="{{ url_for('map_page', tutorial=1) }}">Reopen welcome tutorial</a>.

@@ -7,6 +7,7 @@ if (iGotItButton && instructionsContainer) {
 	});
 }
 
+            // toggle the side tab and the sections inside it
             (function () {
                 const tab = document.getElementById('instructions-tab');
                 const toggle = document.getElementById('tab-toggle');
@@ -29,6 +30,7 @@ if (iGotItButton && instructionsContainer) {
                 });
             })();
 
+          // show one slide at a time and unlock Got it on the last slide
           (function () {
             const carousel = document.getElementById('instructions-carousel');
             if (!carousel) return;

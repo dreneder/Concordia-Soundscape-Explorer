@@ -10,14 +10,17 @@
     <script defer src="{{ url_for('static', filename='js/locations.js') }}"
         data-locations-url="{{ url_for('locations_api') }}"></script>
 </head>
+{# exploration.js reads these URLs from the body, when the recording has media #}
 <body class="mouse-look"
     {% if panorama_url %}data-panorama-url="{{ panorama_url }}"{% endif %}
     {% if audio_url %}data-audio-url="{{ audio_url }}"{% endif %}>
     <header class="scene-header">
         <a href="{{ url_for('map_page') }}" class="back-button">← Back to map</a>
     </header>
+    {# Three.js puts the 360 canvas here #}
     <main id="panorama" aria-label="360-degree campus panorama"></main>
     <p id="panoramaStatus" role="status" {% if panorama_url %}hidden{% endif %}>{{ "The panorama could not be loaded." if location_id else "Choose a location from the map." }}</p>
+    {# play and seek stay disabled until the WAV is ready #}
     <section class="player" aria-label="Soundscape audio">
         <div class="player-controls">
             <button id="playPauseAudio" disabled>Play</button>
@@ -32,6 +35,7 @@
         <p class="controls-note">Move mouse to look · Click panorama to play or pause · Esc for cursor · Arrow keys for volume · Space for locations</p>
         <p id="audioStatus" role="status" aria-live="polite">{% if audio_url %}Loading soundscape…{% elif location_id %}Audio is unavailable for this location.{% endif %}</p>
     </section>
+    {# load Omnitone before starting the panorama player #}
     <script src="https://www.gstatic.com/external_hosted/omnitone/build/omnitone.min.js"></script>
     <script type="module" src="{{ url_for('static', filename='js/exploration.js') }}"></script>
     <aside class="side-tab" id="instructions-tab" aria-label="Locations tab"

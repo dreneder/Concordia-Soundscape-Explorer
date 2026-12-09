@@ -1,3 +1,4 @@
+/* shared colors for the main pages */
 :root {
   --burgundy: #6f1d3b;
   --burgundy-dark: #4b1027;
@@ -36,6 +37,7 @@ header a {
   text-decoration: none;
 }
 
+/* keyboard focus gets the same underline as hover */
 header nav a:hover,
 header nav a:focus-visible,
 header nav a[aria-current="page"] {
@@ -43,6 +45,7 @@ header nav a[aria-current="page"] {
   text-underline-offset: 0.25em;
 }
 
+/* let the middle section fill the space between the header and footer */
 main {
   display: flex;
   flex-direction: column;

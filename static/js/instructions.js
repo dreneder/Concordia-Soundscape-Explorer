@@ -1,5 +1,6 @@
 const iGotItButton = document.getElementById('got-it-button');
 const instructionsContainer = document.querySelector('.instructions-container');
+// remember if this browser has already gone through the welcome slides
 const tutorialStorageKey = 'soundscapeTutorialSeen';
 
 function readTutorialSeen() {
@@ -18,6 +19,7 @@ function writeTutorialSeen() {
     }
 }
 
+// the sidebar link adds ?tutorial=1 to show the slides again
 function shouldForceTutorialOpen() {
     const params = new URLSearchParams(window.location.search);
     return params.get('tutorial') === '1';
@@ -38,11 +40,13 @@ if (iGotItButton && instructionsContainer) {
         writeTutorialSeen();
         clearTutorialQueryParam();
         instructionsContainer.hidden = true;
+        // give the page back its usual clicks and keyboard focus
         document.querySelectorAll('[data-tutorial-inert]').forEach((element) => {
             element.inert = false;
             element.removeAttribute('data-tutorial-inert');
         });
         document.getElementById('tab-toggle')?.focus();
+        // ask Leaflet to measure the map again once the tutorial is closed
         if (typeof map !== 'undefined' && typeof map.invalidateSize === 'function') {
             map.invalidateSize();
         }
@@ -50,6 +54,7 @@ if (iGotItButton && instructionsContainer) {
 }
 
 (function () {
+    // same Expand button logic for the instructions and Explore locations tabs
     const tab = document.getElementById('instructions-tab');
     const toggle = document.getElementById('tab-toggle');
     const tabContent = document.getElementById('tab-content');
@@ -120,6 +125,7 @@ if (iGotItButton && instructionsContainer) {
         focusActiveSlideControl();
     }
 
+    // keep clicks and tab focus inside the welcome dialog
     Array.from(document.body.children).forEach((element) => {
         if (element === carousel || element.contains(carousel)) {
             return;
@@ -134,6 +140,7 @@ if (iGotItButton && instructionsContainer) {
             slide.hidden = index !== currentIndex;
         });
 
+        // Got it only becomes available after the last slide
         const onLastSlide = currentIndex === slides.length - 1;
 
         if (gotItBtn) {

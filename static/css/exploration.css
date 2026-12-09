@@ -5,6 +5,7 @@ body {
     font: 14px system-ui, sans-serif;
 }
 
+/* fill the viewport with the 360 scene */
 #panorama {
     position: fixed;
     inset: 0;
@@ -15,6 +16,7 @@ body {
     cursor: pointer;
 }
 
+/* hide the cursor while looking around. Esc brings it back. */
 body.mouse-look, body.mouse-look * {
     cursor: none !important;
 }
@@ -54,6 +56,7 @@ body.mouse-look, body.mouse-look * {
     cursor: default;
 }
 
+/* keep the player over the panorama */
 .player {
     position: fixed;
     z-index: 1;
@@ -115,6 +118,7 @@ body.mouse-look, body.mouse-look * {
     line-height: 1.4;
 }
 
+/* locations menu rows and their little preview images */
 #exploreLocationList {
     margin: 0;
     padding: 0;
@@ -153,6 +157,7 @@ body.mouse-look, body.mouse-look * {
     transition: transform 250ms ease, opacity 300ms ease;
 }
 
+/* fade the overlays without resizing the panorama */
 .interface-idle :is(.scene-header, .player, #instructions-tab) {
     opacity: 0;
 }

@@ -3,6 +3,7 @@ var campusCenter = L.latLng(45.496414, -73.578192);
 var basemapOffsetMetres = { east: -30, north: 30 };
 var map = L.map('map').setView(campusCenter, 17);
 
+// convert the offset to map pixels once, then scale it as we zoom
 var crs = map.options.crs;
 var mercatorScale = 1 / Math.cos(campusCenter.lat * Math.PI / 180);
 var mercatorOffset = L.point(basemapOffsetMetres.east, basemapOffsetMetres.north).multiplyBy(mercatorScale);
@@ -16,6 +17,7 @@ var OffsetTileLayer = L.TileLayer.extend({
         return L.TileLayer.prototype._getTilePos.call(this, coords).add(offset);
     },
 
+    // move the area we request by the opposite amount so the viewport stays covered
     _getTiledPixelBounds: function (center) {
         var bounds = L.TileLayer.prototype._getTiledPixelBounds.call(this, center);
         var offset = basemapOffsetAtZoomZero.multiplyBy(this._map.getZoomScale(this._tileZoom, 0));
@@ -49,6 +51,7 @@ var streetIcon = L.icon({
 
 var defaultMarkerIcon = new L.Icon.Default();
 var mapLocationStatus = document.getElementById('mapLocationStatus');
+// show recordings in Montreal time even when someone opens the map elsewhere
 var recordingTimeFormat = new Intl.DateTimeFormat(undefined, {
     dateStyle: 'medium',
     timeStyle: 'medium',
@@ -102,6 +105,7 @@ function renderMapLocations(locations) {
     var mapElement = document.getElementById('map');
     var explorationUrl = mapElement.dataset.explorationUrl;
 
+    // markers use the recording GPS coordinates. only the background tiles shift.
     locations.forEach(function (location) {
         var marker = L.marker(location.coordinates, {
             icon: getMarkerIcon(location)

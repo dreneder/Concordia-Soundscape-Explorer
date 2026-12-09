@@ -20,6 +20,7 @@ function showEmptyState(title, description) {
     detailExploreLinkElement.hidden = true;
 }
 
+// swap the preview and Explore link together when the selection changes
 function updateDetailPanel(location) {
     detailTitleElement.textContent = location.name;
     detailDescriptionElement.textContent = location.description;
@@ -51,6 +52,7 @@ function updateSelection(nextIndex, shouldFocus) {
         var isSelected = index === selectedIndex;
         item.classList.toggle('is-selected', isSelected);
         item.setAttribute('aria-selected', String(isSelected));
+        // Tab enters the list once, then the arrow keys move between rows.
         item.tabIndex = isSelected ? 0 : -1;
 
         if (isSelected) {
@@ -65,6 +67,7 @@ function updateSelection(nextIndex, shouldFocus) {
     updateDetailPanel(locations[selectedIndex]);
 }
 
+// keyboard shortcuts for browsing the list and opening a recording
 function handleListKeydown(event) {
     if (locations.length === 0) {
         return;
@@ -118,6 +121,7 @@ function buildListItem(location, index) {
         updateSelection(index, true);
     });
 
+    // focus also updates the preview, even if nobody clicked
     item.addEventListener('focus', function () {
         updateSelection(index, false);
     });
@@ -136,6 +140,7 @@ function renderLocationList(loadedLocations) {
         return;
     }
 
+    // start on the first recording once the API has loaded
     selectedIndex = 0;
     listElement.hidden = false;
     emptyStateElement.hidden = true;

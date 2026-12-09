@@ -9,22 +9,30 @@ from urllib.request import urlopen
 from dotenv import load_dotenv
 from flask import Flask, Response, abort, jsonify, redirect, render_template, request, url_for
 
+# local .env first, then the shared config if it exists
 load_dotenv()
 load_dotenv(Path.home() / ".config" / "soundscape-explorer" / ".env")
 
 app = Flask(__name__)
 DATABASE_JSON_PATH = Path(app.static_folder) / "js" / "JSON" / "database.json"
+# the WAVs and full-size JPGs both live in this S3 folder
+DEFAULT_MEDIA_BASE_URL = (
+    "https://danielmunozcalderon.s3.us-east-1.amazonaws.com/Cart+470/static/ambisonics_audio"
+)
 
 app.config["AUDIO_BASE_URL"] = os.getenv(
-    "AUDIO_BASE_URL",
-    "https://danielmunozcalderon.s3.us-east-1.amazonaws.com/Cart+470/static/ambisonics_audio",
+    "AUDIO_BASE_URL", DEFAULT_MEDIA_BASE_URL,
+).strip().rstrip("/")
+app.config["IMAGE_BASE_URL"] = os.getenv(
+    "IMAGE_BASE_URL", DEFAULT_MEDIA_BASE_URL,
 ).strip().rstrip("/")
 
-# Stable photo IDs mapped to paths relative to the static folder.
-PHOTOS_360 = {
-    "b88a5f79": "360_photos/b88a5f79.jpg",
-    "c298890b": "360_photos/c298890b.jpg",
-}
+
+# give the browser a Flask URL so the panorama loads from the same origin
+def recording_photo_url(location_id, photo):
+    if photo and app.config["IMAGE_BASE_URL"]:
+        return url_for("recording_photo", location_id=location_id)
+    return None
 
 
 def read_location_documents():
@@ -35,6 +43,7 @@ def read_location_documents():
     ):
         raise ValueError("The database must contain a list of location records with IDs.")
 
+    # The JSON can store dates as strings or wrap them in a $date object.
     for record in records:
         recorded_at = record.get("recordedAt")
         if isinstance(recorded_at, dict):
@@ -69,6 +78,7 @@ def map_page():
     return render_template("map.html")
 
 
+# one location feed for the map, list, and Explore menu
 @app.get("/api/locations")
 def locations_api():
     locations = []
@@ -80,6 +90,7 @@ def locations_api():
             gps = record.get("location") or {}
             latitude = gps.get("latitude")
             longitude = gps.get("longitude")
+            # skip bad GPS entries so Leaflet can still draw the rest
             if not (
                 isinstance(latitude, (int, float))
                 and -90 <= latitude <= 90
@@ -95,6 +106,7 @@ def locations_api():
             else:
                 recorded_at = None
 
+            # Keep the recording ID in the links even if the display name changes.
             photo = (record.get("media") or {}).get("photo")
             locations.append({
                 "id": location_id,
@@ -106,7 +118,7 @@ def locations_api():
                 "recordedAt": recorded_at,
                 "coordinates": [latitude, longitude],
                 "accuracyMeters": gps.get("accuracyMeters"),
-                "previewImage": url_for("static", filename=photo) if photo else None,
+                "previewImage": recording_photo_url(location_id, photo),
             })
     except (OSError, ValueError) as error:
         app.logger.warning("Could not load locations (%s)", type(error).__name__)
@@ -126,6 +138,7 @@ def exploration():
     if not location_id:
         return render_template("exploration.html")
 
+    # pass the media routes to the template as data attributes for the player
     record = get_recording(location_id)
     media = record.get("media") or {}
     photo = media.get("photo")
@@ -136,11 +149,12 @@ def exploration():
     return render_template(
         "exploration.html",
         location_id=location_id,
-        panorama_url=url_for("static", filename=photo) if photo else None,
+        panorama_url=recording_photo_url(location_id, photo),
         audio_url=audio_url,
     )
 
 
+# media requests only use filenames from a known recording
 def get_recording(location_id):
     try:
         records = read_location_documents()
@@ -163,17 +177,34 @@ def recording_audio(location_id):
     if not filename or not base_url:
         abort(404, description="Audio for this location is unavailable.")
 
+    return stream_recording_media(base_url, filename, "audio/wav")
+
+
+@app.get("/recordings/<location_id>/photo")
+def recording_photo(location_id):
+    record = get_recording(location_id)
+    photo = (record.get("media") or {}).get("photo")
+    base_url = app.config["IMAGE_BASE_URL"]
+    if not photo or not base_url:
+        abort(404, description="Photo for this location is unavailable.")
+
+    # the JSON still has the old 360_photos/ prefix, but S3 only needs the filename
+    return stream_recording_media(base_url, Path(photo).name, "image/jpeg")
+
+
+def stream_recording_media(base_url, filename, mimetype):
     try:
         upstream = urlopen(f"{base_url}/{quote(filename, safe='')}", timeout=30)
     except (URLError, TimeoutError):
         abort(502, description="The recording could not be loaded.")
 
+    # Stream the big files in chunks so Flask never has to hold the whole thing.
     def chunks():
         with upstream:
             for chunk in iter(lambda: upstream.read(256 * 1024), b""):
                 yield chunk
 
-    response = Response(chunks(), mimetype="audio/wav")
+    response = Response(chunks(), mimetype=mimetype)
     response.call_on_close(upstream.close)
     if upstream.headers.get("Content-Length"):
         response.content_length = upstream.headers["Content-Length"]

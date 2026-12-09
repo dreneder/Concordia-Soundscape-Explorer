@@ -26,7 +26,7 @@
       "photo": "360_photos/20261111_111416.jpg",
       "audio": "20261111_111416.wav"
     },
-    "name": "Corner Maisoneuve - Mackay",
+    "name": "Corner Maisonneuve - Mackay",
     "recordedAt": {
       "$date": "2026-11-11T16:14:16Z"
     }
@@ -42,7 +42,7 @@
       "photo": "360_photos/20261111_112134.jpg",
       "audio": "20261111_112134.wav"
     },
-    "name": "20261111_112134",
+    "name": "Metro Guy-Concordia",
     "recordedAt": {
       "$date": "2026-11-11T16:21:34Z"
     }
@@ -58,7 +58,7 @@
       "photo": "360_photos/20261118_111605.jpg",
       "audio": "20261118_111605.wav"
     },
-    "name": "20261118_111605",
+    "name": "EV Building - Lobby",
     "recordedAt": {
       "$date": "2026-11-18T16:16:05Z"
     }
@@ -74,7 +74,7 @@
       "photo": "360_photos/20261118_112029.jpg",
       "audio": "20261118_112029.wav"
     },
-    "name": "20261118_112029",
+    "name": "Corner Ste Catherine - Guy Street",
     "recordedAt": {
       "$date": "2026-11-18T16:20:29Z"
     }
@@ -90,7 +90,7 @@
       "photo": "360_photos/20261118_112629.jpg",
       "audio": "20261118_112629.wav"
     },
-    "name": "20261118_112629",
+    "name": "Corner Maisonneuve - Guy Street",
     "recordedAt": {
       "$date": "2026-11-18T16:26:29Z"
     }
@@ -106,7 +106,7 @@
       "photo": "360_photos/20261118_113037.jpg",
       "audio": "20261118_113037.wav"
     },
-    "name": "20261118_113037",
+    "name": "JMSB Building - Lobby",
     "recordedAt": {
       "$date": "2026-11-18T16:30:37Z"
     }
@@ -122,7 +122,7 @@
       "photo": "360_photos/20261118_113626.jpg",
       "audio": "20261118_113626.wav"
     },
-    "name": "20261118_113626",
+    "name": "Tim Hortons Interior - Maisonneuve",
     "recordedAt": {
       "$date": "2026-11-18T16:36:26Z"
     }
@@ -138,7 +138,7 @@
       "photo": "360_photos/20261118_114239.jpg",
       "audio": "20261118_114239.wav"
     },
-    "name": "20261118_114239",
+    "name": "Webster Library - Lobby",
     "recordedAt": {
       "$date": "2026-11-18T16:42:39Z"
     }
@@ -154,7 +154,7 @@
       "photo": "360_photos/20261118_114847.jpg",
       "audio": "20261118_114847.wav"
     },
-    "name": "20261118_114847",
+    "name": "Webster Library - Study Room",
     "recordedAt": {
       "$date": "2026-11-18T16:48:47Z"
     }

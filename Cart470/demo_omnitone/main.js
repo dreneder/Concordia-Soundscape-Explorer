@@ -3,6 +3,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.m
 // B-format AmbiX ONLY: ACN channel order, SN3D normalization.
 // Full-sphere orders 1/2/3: 4 / 9 / 16 channels.
 // Requires Omnitone global, loaded before this module in index_ambix_hoa.html.
+// render the back of the sphere so we can see the panorama from the center
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111111);
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
@@ -71,6 +72,7 @@ function startAt(offset = playbackOffset) {
   if (!audioBuffer || !spatializer) return;
   stopSource();
   playbackOffset = Math.max(0, offset) % audioBuffer.duration;
+  // make a new source every time since buffer sources can only start once
   const nextSource = context.createBufferSource();
   nextSource.buffer = audioBuffer;
   nextSource.loop = true;
@@ -121,6 +123,7 @@ function updateAudioRotation() {
   if (!spatializer) return;
   camera.updateMatrixWorld(true);
   rotation.extractRotation(camera.matrixWorld);
+  // rotate the sound in the opposite direction so it stays tied to the panorama
   inverseRotation.copy(rotation).invert();
   // Omnitone's matrix setter expects row-major 3x3 values.
   const e = inverseRotation.elements;
@@ -133,6 +136,7 @@ function updateAudioRotation() {
 
 async function loadAmbix(file) {
   if (!file) return;
+  // only let the most recent upload finish, even if an older file decodes later
   const token = ++generation;
   stopSource();
   disposeSpatializer();
@@ -234,6 +238,7 @@ document.addEventListener('mousemove', e => {
   pitch = THREE.MathUtils.clamp(pitch - e.movementY * sensitivity, -Math.PI / 2, Math.PI / 2);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
 });
+// mouse movement only drives the camera while the canvas has pointer lock
 document.addEventListener('pointerlockchange', () => {
   mouseLookEnabled = document.pointerLockElement === renderer.domElement;
 });
@@ -272,6 +277,7 @@ panoUpload?.addEventListener('change', e => {
     panoVideoURL = null;
   }
 
+  // clear the old texture from GPU memory before swapping in the new upload
   const oldTexture = sphereMaterial.map;
   sphereMaterial.map = null;
   sphereMaterial.needsUpdate = true;
@@ -302,6 +308,7 @@ panoUpload?.addEventListener('change', e => {
   else if (isVideo) {
     const video = document.createElement('video');
 
+    // the WAV provides the sound. the video is only here for the picture.
     video.muted = true;
     video.loop = true;
     video.playsInline = true;

@@ -2,12 +2,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.m
 
 // B-format AmbiX ONLY: ACN channel order, SN3D normalization.
 // Full-sphere orders 1/2/3: 4 / 9 / 16 channels.
+// build the 360 view around the camera
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x111111);
 const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
 const sphereGeometry = new THREE.SphereGeometry(300, 128, 128);
+// flip the sphere so the photo is visible from inside
 sphereGeometry.scale(-1, 1, 1);
 const sphereMaterial = new THREE.MeshBasicMaterial();
 scene.add(new THREE.Mesh(sphereGeometry, sphereMaterial));
@@ -24,6 +26,7 @@ const elapsedLabel = document.getElementById('audioElapsed');
 const durationLabel = document.getElementById('audioDuration');
 const textureLoader = new THREE.TextureLoader();
 const setStatus = message => { if (status) status.textContent = message; console.info(message); };
+// both mono and spatial audio go through the same volume control
 const context = new (window.AudioContext || window.webkitAudioContext)();
 const masterGain = context.createGain();
 masterGain.gain.value = 0.8;
@@ -39,6 +42,7 @@ function formatTime(seconds) {
   const total = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
+// use the audio clock and wrap the playhead when the recording loops
 function currentPosition() {
   if (!audioBuffer) return 0;
   const position = isPlaying ? playbackOffset + context.currentTime - startedAt : playbackOffset;
@@ -53,6 +57,7 @@ function updateTransport() {
   if (seekSlider) {
     seekSlider.disabled = !loaded;
     seekSlider.max = String(audioBuffer?.duration || 1);
+    // leave the slider alone while someone is dragging it
     if (!seeking) seekSlider.value = String(currentPosition());
   }
   if (elapsedLabel && !seeking) elapsedLabel.textContent = formatTime(currentPosition());
@@ -62,6 +67,7 @@ function startAt(offset = playbackOffset) {
   if (!audioBuffer) return;
   stopSource();
   playbackOffset = Math.max(0, offset) % audioBuffer.duration;
+  // IMPORTANT: Web Audio sources can only start once, so make a new one after pause/seek.
   const nextSource = context.createBufferSource();
   nextSource.buffer = audioBuffer;
   nextSource.loop = true;
@@ -104,6 +110,7 @@ function updateAudioRotation() {
   if (!spatializer) return;
   camera.updateMatrixWorld(true);
   rotation.extractRotation(camera.matrixWorld);
+  // turn the sound field opposite the camera so sounds stay in place as we look around
   inverseRotation.copy(rotation).invert();
   // Omnitone's matrix setter expects row-major 3x3 values.
   const e = inverseRotation.elements;
@@ -118,6 +125,7 @@ async function loadRecording(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error('The recording could not be loaded.');
   const buffer = await context.decodeAudioData(await response.arrayBuffer());
+  // mono can play directly. AmbiX uses the channel count to pick an Omnitone renderer.
   if (buffer.numberOfChannels !== 1) {
     const order = { 4: 1, 9: 2, 16: 3 }[buffer.numberOfChannels];
     if (!order || !window.Omnitone) throw new Error('Spatial audio is unavailable.');
@@ -135,6 +143,7 @@ async function loadRecording(url) {
 async function playRecording() {
   if (!document.body.dataset.audioUrl || isPlaying) return;
   try {
+    // the browser needs a click or key press before it will let us start audio
     await context.resume();
     await recordingReady;
     if (!audioBuffer || isPlaying) return;
@@ -157,6 +166,7 @@ seekSlider?.addEventListener('input', e => {
   seeking = true;
   if (elapsedLabel) elapsedLabel.textContent = formatTime(Number(e.target.value));
 });
+// restart at the new spot if audio was playing, otherwise just save the position
 async function commitSeek() {
   if (!audioBuffer || !seekSlider) return;
   const wasPlaying = isPlaying;
@@ -174,6 +184,7 @@ updateTransport();
 
 function lookAround(deltaX, deltaY) {
   yaw -= deltaX * sensitivity;
+  // stop at the poles so the view can’t flip upside down
   pitch = THREE.MathUtils.clamp(pitch - deltaY * sensitivity, -Math.PI / 2, Math.PI / 2);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
 }
@@ -203,6 +214,7 @@ canvas.addEventListener('mousemove', event => {
   edgeTiltSpeed = getEdgeSpeed(event.clientY, canvas.clientHeight, verticalEdgeZone);
 });
 
+// keep turning at the edges so we can look all the way around without pointer lock
 function getEdgeSpeed(position, dimension, zone) {
   const distance = Math.min(position, dimension - position);
   const strength = THREE.MathUtils.clamp(1 - distance / zone, 0, 1);
@@ -222,6 +234,7 @@ document.addEventListener('keydown', e => {
     setMouseLook(false);
     return;
   }
+  // let the menu and form controls handle their own arrow keys
   if (e.target instanceof HTMLElement &&
       (e.target.closest('#instructions-tab.expanded') || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName))) return;
   const volumeSteps = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05 };
@@ -233,6 +246,7 @@ document.addEventListener('keydown', e => {
 let previousFrameTime = performance.now();
 function animate(frameTime) {
   requestAnimationFrame(animate);
+  // cap the frame step so switching tabs doesn’t cause a big camera jump
   const elapsed = Math.min((frameTime - previousFrameTime) / 1000, 0.05);
   previousFrameTime = frameTime;
   if (edgeTurnSpeed || edgeTiltSpeed) {
@@ -249,6 +263,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
+// Flask puts the chosen recording’s URLs on the body tag
 const { panoramaUrl, audioUrl } = document.body.dataset;
 if (panoramaUrl) {
   textureLoader.load(panoramaUrl, texture => {
@@ -265,6 +280,7 @@ const recordingReady = audioUrl && loadRecording(audioUrl).catch(error => {
   setStatus('Audio is unavailable. Refresh the page to try again.');
 });
 
+// location picker inside the panorama
 const locationMenu = document.getElementById('instructions-tab');
 const locationToggle = document.getElementById('tab-toggle');
 const locationList = document.getElementById('exploreLocationList');
@@ -312,6 +328,7 @@ locationMenu.addEventListener('keydown', event => {
   focusLocation(links[next]);
 });
 
+// load the list on first open and turn off mouse-look while using the menu
 locationToggle.addEventListener('click', async () => {
   if (!locationMenu.classList.contains('expanded')) {
     setMouseLook(mouseLookBeforeLocations);
@@ -343,6 +360,7 @@ locationToggle.addEventListener('click', async () => {
         thumbnail.width = 64;
         thumbnail.height = 38;
         thumbnail.addEventListener('error', () => thumbnail.remove(), {once: true});
+        // use small thumbnails here so opening the menu stays quick
         thumbnail.src = locationMenu.dataset.thumbnailBase + encodeURIComponent(location.id) + '.jpg';
         link.appendChild(thumbnail);
       }
@@ -369,6 +387,7 @@ const interfaceControls = '.scene-header, .player, #instructions-tab';
 const interfaceIdleDelay = 4000;
 let interfaceIdleTimer;
 
+// fade the controls after a pause, unless the menu is open or someone is tabbing through them
 function showInterface() {
   document.body.classList.remove('interface-idle');
   clearTimeout(interfaceIdleTimer);

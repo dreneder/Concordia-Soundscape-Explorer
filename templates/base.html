@@ -6,6 +6,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{url_for('static',filename='css/base.css')}}">
     
+    {# child pages can add their own styles here #}
     {% block cssblock %}
     {% endblock %}
 
@@ -32,6 +33,7 @@
         <footer>
         </footer>
         {% include 'instructions_sidebar.html' %}
+        {# the welcome slides only open on the map #}
         {% if request.endpoint == 'map_page' %}{% include 'instructions_carousel.html' %}{% endif %}
     </body>
 </html>

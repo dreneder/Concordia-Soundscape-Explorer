@@ -1,3 +1,4 @@
+/* list on the left, selected recording on the right */
 .location-list-view {
     display: grid;
     grid-template-columns: minmax(18rem, 1fr) minmax(18rem, 1fr);
@@ -31,6 +32,7 @@
     color: var(--burgundy-dark);
 }
 
+/* scroll the rows without moving the preview card */
 .location-list {
     display: flex;
     flex-direction: column;
@@ -117,6 +119,7 @@
     background: var(--burgundy-dark);
 }
 
+/* stack the two panels on smaller screens */
 @media (max-width: 900px) {
     .location-list-view {
         grid-template-columns: 1fr;

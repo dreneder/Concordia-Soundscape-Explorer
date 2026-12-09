@@ -1,3 +1,4 @@
+/* welcome overlay that sits above the map */
 .instructions-container {
     background-color: #8b0000a4;
     width: 100vw;
@@ -109,6 +110,7 @@
 .carousel-prev:hover {
     background-color: #8b0000;
 }
+/* shared drawer for the map instructions and Explore locations */
 .side-tab {
                 position: fixed;
                 top: 20%;
@@ -186,6 +188,7 @@
                 border-radius: 0 6px 6px 0;
             }
 /* Integration overrides */
+/* IMPORTANT: hidden slides and panels have to stay hidden even with flex/grid styles. */
 #welcome-instructions[hidden], .tutorial-slide[hidden], .side-tab [hidden] { display: none !important; }
 .instructions-container { width: 100%; height: 100%; background: #4b1027a4; }
 .instructions-content { box-sizing: border-box; width: min(760px, 94vw); height: auto; max-height: 94vh; overflow: auto; }

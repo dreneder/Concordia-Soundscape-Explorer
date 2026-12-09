@@ -15,6 +15,7 @@
 
 {% block content %}
 <!-- <h1>Map: Concordia Downtown Campus</h1> -->
+{# Leaflet fills this div and uses the Explore URL for marker links #}
 <div id="mapContainer">
     <div id="map" data-exploration-url="{{ url_for('exploration') }}"></div>
 </div>
