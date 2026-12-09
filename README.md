@@ -13,15 +13,21 @@ URL for the live website: <Paste URL here>
 
 &emsp;Once the tutorial is completed, users are immediately presented with the map. The map functionality is provided by Leaflet and uses the OpenStreetMap map image. Using Leaflet’s map marker mechanism, each point of interest is labelled on the map with a title and a link to that location’s Explore page. These markers are accessed by clicking on them, which may not be friendly to users with visual impairments, which is why users can choose the list view alternative.
 
-&emsp;The list view is an easy-to-use alternative to the map. Once a user reaches the List page, they can see an array of all the same locations on the map. This list immediately receives focus, allowing them to traverse these locations using the up and down arrow keys, then using the ‘Return’ key to select a specific spot.
+&emsp;The list view is an easy-to-use alternative to the map. Once a user reaches the List page, they can see an array of all the same locations on the map. This list immediately receives focus, allowing them to traverse these locations using the 'Up' and 'Down' arrow keys, then using the ‘Return’ key to select a specific spot.
 
 &emsp;The locations and all the data associated with them (recordings, description, images, etc.) are sourced from a JSON database. Once this database is updated with more locations, it will update both the map and list view simultaneously. 
 
 ### Technologies used
 &emsp;Backend: Python, Flask
+
 &emsp;Frontend: HTML, CSS, JavaScript
+
 &emsp;Mapping: Leaflet
+
 &emsp;3D / panorama rendering: Three.js
+
 &emsp;Spatial audio: Omnitone / Web Audio API
+
 &emsp;Data source: local JSON file
+
 &emsp;Hosting: Vercel
