@@ -187,7 +187,7 @@ updateTransport();
 function lookAround(deltaX, deltaY) {
   yaw += deltaX * sensitivity;
   // stop at the poles so the view can’t flip upside down
-  pitch = THREE.MathUtils.clamp(pitch - deltaY * sensitivity, -Math.PI / 2, Math.PI / 2);
+  pitch = THREE.MathUtils.clamp(pitch + deltaY * sensitivity, -Math.PI / 2, Math.PI / 2);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
 }
 
