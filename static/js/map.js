@@ -1,7 +1,7 @@
 var campusCenter = L.latLng(45.496414, -73.578192);
 // Approximate ground metres at campus. Positive values shift tiles east and north.
 var basemapOffsetMetres = { east: -30, north: 30 };
-var map = L.map('map').setView(campusCenter, 17);
+var map = L.map('map').setView(campusCenter, 18);
 
 // convert the offset to map pixels once, then scale it as we zoom
 var crs = map.options.crs;
@@ -49,7 +49,8 @@ var streetIcon = L.icon({
     popupAnchor: [0, -20]
 });
 
-var defaultMarkerIcon = new L.Icon.Default();
+var defaultMarkerIcon = new L.Icon.Default({ className: 'location-pin' });
+var mapElement = document.getElementById('map');
 var mapLocationStatus = document.getElementById('mapLocationStatus');
 // show recordings in Montreal time even when someone opens the map elsewhere
 var recordingTimeFormat = new Intl.DateTimeFormat(undefined, {
@@ -73,6 +74,21 @@ function buildPopupContent(location, explorationUrl) {
     content.appendChild(heading);
     content.appendChild(document.createElement('br'));
 
+    if (location.previewImage) {
+        var previewFrame = document.createElement('div');
+        previewFrame.className = 'location-popup-preview';
+        var preview = document.createElement('img');
+        preview.alt = location.name + ' preview';
+        preview.decoding = 'async';
+        preview.addEventListener('error', function () {
+            preview.addEventListener('error', function () { previewFrame.remove(); }, { once: true });
+            preview.src = location.previewImage;
+        }, { once: true });
+        preview.src = mapElement.dataset.thumbnailBase + encodeURIComponent(location.id) + '.jpg';
+        previewFrame.appendChild(preview);
+        content.appendChild(previewFrame);
+    }
+
     if (location.description) {
         var description = document.createElement('p');
         description.textContent = location.description;
@@ -88,6 +104,7 @@ function buildPopupContent(location, explorationUrl) {
     }
 
     var exploreLink = document.createElement('a');
+    exploreLink.className = 'location-popup-explore';
     exploreLink.href = window.locationStore.buildExplorationUrl(explorationUrl, location);
     exploreLink.textContent = 'Explore';
 
@@ -102,16 +119,19 @@ function renderMapLocations(locations) {
         mapLocationStatus.hidden = false;
     }
 
-    var mapElement = document.getElementById('map');
     var explorationUrl = mapElement.dataset.explorationUrl;
 
     // markers use the recording GPS coordinates. only the background tiles shift.
     locations.forEach(function (location) {
         var marker = L.marker(location.coordinates, {
-            icon: getMarkerIcon(location)
+            icon: getMarkerIcon(location),
+            title: location.name,
+            alt: location.name
         }).addTo(map);
 
-        marker.bindPopup(buildPopupContent(location, explorationUrl));
+        marker.bindPopup(function () {
+            return buildPopupContent(location, explorationUrl);
+        });
     });
 }
 

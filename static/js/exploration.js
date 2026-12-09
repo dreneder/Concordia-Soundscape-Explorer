@@ -24,6 +24,7 @@ const playPauseButton = document.getElementById('playPauseAudio');
 const seekSlider = document.getElementById('audioSeek');
 const elapsedLabel = document.getElementById('audioElapsed');
 const durationLabel = document.getElementById('audioDuration');
+const locationMenu = document.getElementById('instructions-tab');
 const textureLoader = new THREE.TextureLoader();
 const setStatus = message => { if (status) status.textContent = message; console.info(message); };
 // both mono and spatial audio go through the same volume control
@@ -52,7 +53,8 @@ function updateTransport() {
   const loaded = !!audioBuffer;
   if (playPauseButton) {
     playPauseButton.disabled = !loaded;
-    playPauseButton.textContent = isPlaying ? 'Pause' : 'Play';
+    const label = isPlaying ? 'Pause' : 'Play';
+    if (playPauseButton.textContent !== label) playPauseButton.textContent = label;
   }
   if (seekSlider) {
     seekSlider.disabled = !loaded;
@@ -87,7 +89,7 @@ function pausePlayback() {
   updateTransport();
 }
 
-let yaw = 0, pitch = 0, mouseLookEnabled = true;
+let yaw = 0, pitch = 0;
 const sensitivity = 0.002;
 const rotation = new THREE.Matrix4();
 const inverseRotation = new THREE.Matrix4();
@@ -183,55 +185,73 @@ seekSlider?.addEventListener('pointerup', () => { seeking = false; });
 updateTransport();
 
 function lookAround(deltaX, deltaY) {
-  yaw -= deltaX * sensitivity;
+  yaw += deltaX * sensitivity;
   // stop at the poles so the view can’t flip upside down
   pitch = THREE.MathUtils.clamp(pitch - deltaY * sensitivity, -Math.PI / 2, Math.PI / 2);
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
 }
 
 const canvas = renderer.domElement;
-const horizontalEdgeZone = 32;
-const verticalEdgeZone = 80;
-const maxEdgeTurnSpeed = 1.2;
-let edgeTurnSpeed = 0;
-let edgeTiltSpeed = 0;
+const dragThreshold = 4;
+let panoramaPointer = null;
+let suppressPanoramaClick = false;
 
-function setMouseLook(enabled) {
-  mouseLookEnabled = enabled;
-  stopEdgeTurn();
-  document.body.classList.toggle('mouse-look', enabled);
+function finishPanoramaDrag() {
+  if (!panoramaPointer) return;
+  const { id } = panoramaPointer;
+  panoramaPointer = null;
+  canvas.classList.remove('dragging');
+  if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
 }
+
+function cancelPanoramaDrag() {
+  if (!panoramaPointer) return;
+  suppressPanoramaClick = true;
+  finishPanoramaDrag();
+}
+
+canvas.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0 || panoramaPointer) return;
+  suppressPanoramaClick = false;
+  panoramaPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  canvas.setPointerCapture(event.pointerId);
+});
+
+canvas.addEventListener('pointermove', event => {
+  if (event.pointerId !== panoramaPointer?.id) return;
+  if (!(event.buttons & 1)) {
+    cancelPanoramaDrag();
+    return;
+  }
+  const deltaX = event.clientX - panoramaPointer.x;
+  const deltaY = event.clientY - panoramaPointer.y;
+  // Allow a small amount of pointer movement during an ordinary playback click.
+  if (!suppressPanoramaClick && Math.hypot(deltaX, deltaY) < dragThreshold) return;
+  suppressPanoramaClick = true;
+  if (locationMenu.classList.contains('expanded')) return;
+  canvas.classList.add('dragging');
+  lookAround(deltaX, deltaY);
+  panoramaPointer.x = event.clientX;
+  panoramaPointer.y = event.clientY;
+});
+
+canvas.addEventListener('pointerup', event => {
+  if (event.pointerId === panoramaPointer?.id) finishPanoramaDrag();
+});
+for (const type of ['pointercancel', 'lostpointercapture']) {
+  canvas.addEventListener(type, event => {
+    if (event.pointerId === panoramaPointer?.id) cancelPanoramaDrag();
+  });
+}
+window.addEventListener('blur', cancelPanoramaDrag);
 
 canvas.addEventListener('click', event => {
-  if (event.button !== 0) return;
-  setMouseLook(true);
-  togglePlayback();
+  if (event.button === 0 && !suppressPanoramaClick) togglePlayback();
 });
-canvas.addEventListener('mousemove', event => {
-  if (!mouseLookEnabled) return;
-  lookAround(event.movementX, event.movementY);
-  edgeTurnSpeed = getEdgeSpeed(event.clientX, canvas.clientWidth, horizontalEdgeZone);
-  edgeTiltSpeed = getEdgeSpeed(event.clientY, canvas.clientHeight, verticalEdgeZone);
-});
-
-// keep turning at the edges so we can look all the way around without pointer lock
-function getEdgeSpeed(position, dimension, zone) {
-  const distance = Math.min(position, dimension - position);
-  const strength = THREE.MathUtils.clamp(1 - distance / zone, 0, 1);
-  return (position < dimension / 2 ? -1 : 1) * strength * maxEdgeTurnSpeed;
-}
-
-canvas.addEventListener('mouseleave', stopEdgeTurn);
-window.addEventListener('blur', stopEdgeTurn);
-
-function stopEdgeTurn() {
-  edgeTurnSpeed = 0;
-  edgeTiltSpeed = 0;
-}
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    setMouseLook(false);
+    cancelPanoramaDrag();
     return;
   }
   // let the menu and form controls handle their own arrow keys
@@ -243,15 +263,8 @@ document.addEventListener('keydown', e => {
     setVolume(Number(volumeSlider.value) + volumeSteps[e.key]);
   }
 });
-let previousFrameTime = performance.now();
-function animate(frameTime) {
+function animate() {
   requestAnimationFrame(animate);
-  // cap the frame step so switching tabs doesn’t cause a big camera jump
-  const elapsed = Math.min((frameTime - previousFrameTime) / 1000, 0.05);
-  previousFrameTime = frameTime;
-  if (edgeTurnSpeed || edgeTiltSpeed) {
-    lookAround(edgeTurnSpeed * elapsed / sensitivity, edgeTiltSpeed * elapsed / sensitivity);
-  }
   updateAudioRotation();
   updateTransport();
   renderer.render(scene, camera);
@@ -281,12 +294,10 @@ const recordingReady = audioUrl && loadRecording(audioUrl).catch(error => {
 });
 
 // location picker inside the panorama
-const locationMenu = document.getElementById('instructions-tab');
 const locationToggle = document.getElementById('tab-toggle');
 const locationList = document.getElementById('exploreLocationList');
 const locationStatus = document.getElementById('exploreLocationsStatus');
 let locationLoadPending = false;
-let mouseLookBeforeLocations = false;
 
 function focusLocation(link) {
   link.focus({preventScroll: true});
@@ -328,14 +339,10 @@ locationMenu.addEventListener('keydown', event => {
   focusLocation(links[next]);
 });
 
-// load the list on first open and turn off mouse-look while using the menu
+// load the list on first open and cancel any panorama drag
 locationToggle.addEventListener('click', async () => {
-  if (!locationMenu.classList.contains('expanded')) {
-    setMouseLook(mouseLookBeforeLocations);
-    return;
-  }
-  mouseLookBeforeLocations = mouseLookEnabled;
-  setMouseLook(false);
+  if (!locationMenu.classList.contains('expanded')) return;
+  cancelPanoramaDrag();
   locationToggle.focus();
   if (locationStatus.hidden) {
     focusCurrentLocation();

@@ -17,7 +17,8 @@
 <!-- <h1>Map: Concordia Downtown Campus</h1> -->
 {# Leaflet fills this div and uses the Explore URL for marker links #}
 <div id="mapContainer">
-    <div id="map" data-exploration-url="{{ url_for('exploration') }}"></div>
+    <div id="map" data-exploration-url="{{ url_for('exploration') }}"
+         data-thumbnail-base="{{ url_for('static', filename='images/explore-thumbnails/') }}"></div>
 </div>
 <p id="mapLocationStatus" role="status" hidden></p>
 <script src="{{ url_for('static', filename='js/locations.js') }}"

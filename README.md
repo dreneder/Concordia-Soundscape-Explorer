@@ -22,13 +22,13 @@ The instructions for this project are explained in the tutorial, but this is a m
 
 1) When landing on the website, you will be prompted with a tutorial. Please read through the instructions by clicking on the arrows or using the ‘Left’ and ‘Right’ arrow keys, then press ‘Got it!’.
 
-2) You will then be presented with a map. If you wish to continue using the map view, you can click on the blue map markers to see the title of each location and a link to that location’s Explore page. When you find a location you want to experience, click the ‘Explore’ link. Additionally, the map can be zoomed in and out by pinching the touchpad, using a mouse scroll wheel, or pressing the ‘+’/’-’ buttons on the top left.
+2) On the map, click a burgundy marker to see the location name, a photo preview, and an ‘Explore’ link. You can zoom in and out by pinching the touchpad, scrolling the mouse wheel, or using the ‘+’ and ‘−’ buttons.
 
 3) If you want to switch to a list view, press the button with the three horizontal lines on the right to open the sidebar menu. This will allow you to switch between the ‘Map View’ and the ‘Location List View’. You can also optionally reopen the tutorial by clicking on the link in the ‘Welcome tutorial’ subsection or read through the instructions again in the subsequent subsections.
 
 4) In the list view, you will see a vertical array of location names. These locations can be selected by using the ‘Up’ and ‘Down’ arrow keys, or by clicking on them. Preview images of these locations will show up when selected. Either press ‘Return’ or click on the ‘Explore’ button to access that location’s Explore page.
 
-5) Once on the Explore page, you will be presented with a 360-degree camera view. Use the cursor to look around the location. If you want to shift your perspective, move your cursor to the edges of the window. Be careful not to move your cursor outside the window, or it will stop panning the camera. The UI will pop up at the bottom, then disappear; click the window again to redisplay the UI. Once the audio recording has been loaded, click the panorama to play it, or click ‘Play’ on the UI. Press either the ‘Up’/‘Down’ or ‘Right’/‘Left’ arrow keys to control the volume. To access other locations, press ‘Spacebar’ to open a list of locations; navigate this list using ‘Up’ and ‘Down’ arrows, and press ‘Enter’ to open the Explore page of a selected location. Alternatively, return to the map or list view and select another location. At any point on the Explore page, you can press ‘Esc’ to access the cursor.
+5) On the Explore page, click and drag the 360-degree panorama to look around. The controls fade after a pause. Click the panorama to show them again. Once the recording has loaded, a click on the panorama also toggles playback. You can also use the ‘Play’ and ‘Pause’ button, drag the playback slider to seek, or use the arrow keys to adjust volume. Press ‘Spacebar’ to open the locations menu, use ‘Up’ and ‘Down’ to browse, and press ‘Enter’ to open the selected location. Press ‘Esc’ to close the menu or cancel a panorama drag.
 
 ### Technologies used
 **Backend**: Python, Flask

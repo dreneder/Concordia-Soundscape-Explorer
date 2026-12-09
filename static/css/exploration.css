@@ -13,12 +13,12 @@ body {
 
 #panorama canvas {
     display: block;
-    cursor: pointer;
+    cursor: grab;
+    touch-action: none;
 }
 
-/* hide the cursor while looking around. Esc brings it back. */
-body.mouse-look, body.mouse-look * {
-    cursor: none !important;
+#panorama canvas.dragging {
+    cursor: grabbing;
 }
 
 #panoramaStatus {
@@ -158,12 +158,13 @@ body.mouse-look, body.mouse-look * {
 }
 
 /* fade the overlays without resizing the panorama */
-.interface-idle :is(.scene-header, .player, #instructions-tab) {
+.interface-idle :is(.scene-header, #instructions-tab),
+.interface-idle .player:not(:hover):not(:focus-within) {
     opacity: 0;
 }
 
-.interface-idle :is(.scene-header, .player, #instructions-tab),
-.interface-idle :is(.scene-header, .player, #instructions-tab) * {
+.interface-idle :is(.scene-header, #instructions-tab),
+.interface-idle :is(.scene-header, #instructions-tab) * {
     pointer-events: none;
 }
 
