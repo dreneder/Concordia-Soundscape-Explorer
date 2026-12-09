@@ -1,6 +1,6 @@
 # The Concordia Soundscape Explorer
 
-URL for the live website: <Paste URL here>
+URL for the live website: https://soundscapeexplorer.vercel.app/ 
 
 ### Introduction
 &emsp;The Concordia Soundscape Explorer is a project initiated and supervised by Dr. Florian Grond, and developed by André Neder, Daniel Muñoz, Hugo Waterfall, Jeboy Compuesto, and William Nguyen-Luu for CART 470.
