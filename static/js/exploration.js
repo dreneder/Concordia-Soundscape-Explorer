@@ -123,10 +123,39 @@ function updateAudioRotation() {
   ]);
 }
 
-async function loadRecording(url) {
+const recordingCacheName = 'soundscape-recordings';
+const recordingCacheLifetime = 7 * 24 * 60 * 60 * 1000;
+
+async function decodeRecording(url) {
+  let cache;
+  try {
+    cache = await window.caches?.open(recordingCacheName);
+    const cached = await cache?.match(url);
+    if (cached && Date.now() < Number(cached.headers.get('X-Recording-Expires'))) {
+      return await context.decodeAudioData(await cached.arrayBuffer());
+    }
+  } catch {
+    // Storage can be unavailable, and a cached file may fail to decode.
+    await cache?.delete(url).catch(() => {});
+  }
+
   const response = await fetch(url);
   if (!response.ok) throw new Error('The recording could not be loaded.');
-  const buffer = await context.decodeAudioData(await response.arrayBuffer());
+  if (!cache) return context.decodeAudioData(await response.arrayBuffer());
+
+  // Decoding consumes the ArrayBuffer, so keep the WAV as a Blob for the cache.
+  const wav = await response.blob();
+  const buffer = await context.decodeAudioData(await wav.arrayBuffer());
+  const cachedResponse = new Response(wav, {
+    headers: { 'X-Recording-Expires': String(Date.now() + recordingCacheLifetime) }
+  });
+  // Keep playback independent of the cache write and its storage quota.
+  void cache.put(url, cachedResponse).catch(() => {});
+  return buffer;
+}
+
+async function loadRecording(url) {
+  const buffer = await decodeRecording(url);
   // mono can play directly. AmbiX uses the channel count to pick an Omnitone renderer.
   if (buffer.numberOfChannels !== 1) {
     const order = { 4: 1, 9: 2, 16: 3 }[buffer.numberOfChannels];
