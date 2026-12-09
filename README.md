@@ -18,16 +18,16 @@ URL for the live website: <Paste URL here>
 &emsp;The locations and all the data associated with them (recordings, description, images, etc.) are sourced from a JSON database. Once this database is updated with more locations, it will update both the map and list view simultaneously. 
 
 ### Technologies used
-&emsp;Backend: Python, Flask
+**Backend**: Python, Flask
 
-&emsp;Frontend: HTML, CSS, JavaScript
+**Frontend**: HTML, CSS, JavaScript
 
-&emsp;Mapping: Leaflet
+**Mapping**: Leaflet
 
-&emsp;3D / panorama rendering: Three.js
+**3D / panorama rendering**: Three.js
 
-&emsp;Spatial audio: Omnitone / Web Audio API
+**Spatial audio**: Omnitone / Web Audio API
 
-&emsp;Data source: local JSON file
+**Data source**: local JSON file
 
-&emsp;Hosting: Vercel
+**Hosting**: Vercel
